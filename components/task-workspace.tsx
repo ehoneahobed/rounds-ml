@@ -33,6 +33,7 @@ function TaskSession({ task }: { task: Task }) {
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<GradeResult | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
+  const [view, setView] = useTaskView();
   const codeRef = useRef("");
   const editedRef = useRef(false);
   const checkerRef = useRef<PythonChecker | null>(null);
@@ -150,8 +151,11 @@ function TaskSession({ task }: { task: Task }) {
           from the module home when you want a backup.
         </p>
       ) : null}
-      <div className="mt-8 grid min-w-0 grid-cols-1 gap-8 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section className="min-w-0">
+      <ViewSwitch view={view} onChange={setView} />
+      <div
+        className={`mt-6 grid min-w-0 grid-cols-1 gap-8 ${view === "both" ? "2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : ""}`}
+      >
+        <section className={`min-w-0 ${view === "code" ? "hidden" : ""} ${view === "brief" ? "max-w-3xl" : ""}`} aria-label="Instructions">
           <BlockView blocks={task.blocks} />
           {task.needsCohorts ? <CohortPreview moduleId={module.id} /> : null}
           {library.length > 0 ? (
@@ -168,11 +172,31 @@ function TaskSession({ task }: { task: Task }) {
               <p className="mt-2 text-muted">This list is from when you opened the task. Checks read whatever is saved at the moment you run them.</p>
             </details>
           ) : null}
+          {view === "brief" ? (
+            <div className="mt-8">
+              <Button type="button" onClick={() => setView("code")}>
+                Open the code editor &rarr;
+              </Button>
+            </div>
+          ) : null}
         </section>
-        <section className="min-w-0 2xl:sticky 2xl:top-20 2xl:self-start">
+        <section
+          aria-label="Code"
+          className={`min-w-0 ${view === "brief" ? "hidden" : ""} ${view === "both" ? "2xl:sticky 2xl:top-[8.5rem] 2xl:self-start" : ""}`}
+        >
           <div className="min-w-0 max-w-full overflow-hidden border border-navy bg-navy">
             <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-3 py-2">
               <p className="mr-auto font-mono text-xs text-[#c8c1b4]">{runtimeLabel(runtime, runtimeDetail)}</p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="border-white/20 text-[#f3efe6] hover:bg-white/10"
+                onClick={() => setView(view === "code" ? "both" : "code")}
+                title={view === "code" ? "Show the instructions again" : "Give the editor the full width"}
+              >
+                {view === "code" ? "Show instructions" : "Expand editor"}
+              </Button>
               <Button type="button" size="sm" variant="outline" className="border-white/20 text-[#f3efe6] hover:bg-white/10" onClick={reset}>
                 Reset
               </Button>
@@ -183,7 +207,9 @@ function TaskSession({ task }: { task: Task }) {
             {bootCode === null ? (
               <p className="p-4 font-mono text-sm text-[#c8c1b4]">Loading your draft…</p>
             ) : (
-              <CodeEditor key={`${task.slug}-${editorKey}`} initialCode={bootCode} onChange={onChange} onRun={() => void run()} />
+              <div className={editorHeight(view)}>
+                <CodeEditor key={`${task.slug}-${editorKey}`} initialCode={bootCode} onChange={onChange} onRun={() => void run()} />
+              </div>
             )}
           </div>
           <p className="mt-2 text-xs text-muted">
@@ -217,6 +243,62 @@ function TaskSession({ task }: { task: Task }) {
       </div>
     </div>
   );
+}
+
+type TaskView = "both" | "brief" | "code";
+
+const VIEW_KEY = "rounds-task-view";
+const VIEWS: { id: TaskView; label: string; hint: string }[] = [
+  { id: "both", label: "Both", hint: "Instructions and code together: side by side on wide screens, stacked on smaller ones" },
+  { id: "brief", label: "Instructions", hint: "Only the instructions, at full width" },
+  { id: "code", label: "Code", hint: "Only the editor and the check results, at full width" },
+];
+
+/** The chosen layout, remembered in this browser for every task page. */
+function useTaskView(): [TaskView, (view: TaskView) => void] {
+  const [view, setViewState] = useState<TaskView>("both");
+  useEffect(() => {
+    const saved = window.localStorage.getItem(VIEW_KEY);
+    // Reading a saved preference after hydration; the server always renders "both".
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved === "brief" || saved === "code") setViewState(saved);
+  }, []);
+  function setView(next: TaskView) {
+    setViewState(next);
+    window.localStorage.setItem(VIEW_KEY, next);
+    window.scrollTo({ top: 0 });
+  }
+  return [view, setView];
+}
+
+function ViewSwitch({ view, onChange }: { view: TaskView; onChange: (view: TaskView) => void }) {
+  return (
+    <div className="no-print sticky top-[3.75rem] z-10 -mx-4 mt-6 flex flex-wrap items-center gap-3 border-b border-line bg-paper/95 px-4 py-2 backdrop-blur">
+      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Show</span>
+      <div role="group" aria-label="Choose what to show" className="inline-flex border border-line">
+        {VIEWS.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            title={option.hint}
+            aria-pressed={view === option.id}
+            onClick={() => onChange(option.id)}
+            className={`px-3 py-1.5 text-sm font-semibold ${
+              view === option.id ? "bg-green text-white" : "bg-white/60 text-ink hover:bg-secondary/60"
+            } border-l border-line first:border-l-0`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The editor scrolls inside a fixed height, so long files never push the page around. */
+function editorHeight(view: TaskView): string {
+  if (view === "code") return "h-[calc(100dvh-13rem)] min-h-[28.75rem]";
+  return "h-[28.75rem] 2xl:h-[calc(100dvh-16rem)] 2xl:min-h-[22rem]";
 }
 
 function runtimeLabel(status: RuntimeStatus, detail: string | null): string {

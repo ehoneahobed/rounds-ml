@@ -205,6 +205,7 @@ export const concepts: Concept[] = [
       {
         type: "ol",
         items: [
+          "scikit-learn — the library workflow first: load data, hold out a test set, prepare columns, select and tune a model, and predict. Models are black boxes here; the modules after it open them.",
           "Linear regression — predict a number with a line; learn error, fitting, and honest train/test habits. The project uses a continuous clinical outcome, but the line is the same tool you would use for price or delay.",
           "Logistic regression — reuse the linear score; turn it into a probability; learn thresholds and classification metrics. The project is a binary risk score.",
           "Decision trees — answer a classification question with a flowchart of questions, so you can compare shapes against the logistic score.",
@@ -218,7 +219,7 @@ export const concepts: Concept[] = [
       {
         type: "callout",
         tone: "practice",
-        title: "Before you open linear regression",
+        title: "Before you open scikit-learn",
         text: "Be able to say, in one sentence each: what supervised learning needs that unsupervised does not; one regression example and one classification example from any domain you care about; where neural nets sit on that map.",
       },
     ],

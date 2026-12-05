@@ -26,7 +26,7 @@ export function SigmoidLab() {
       <div className="mx-auto grid min-h-[calc(100vh-9.5rem)] max-w-[88rem] overflow-hidden border border-[#243140] bg-[#101820] lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="relative min-h-[28rem] bg-[#101820] p-4">
           <SigmoidPlot curve={curve} score={score} probability={probability} threshold={threshold} />
-          <p className="pointer-events-none absolute bottom-3 left-3 right-3 text-center font-mono text-[11px] text-[#c8c1b4]">
+          <p className="pointer-events-none absolute bottom-3 left-3 right-3 text-center font-mono text-[0.6875rem] text-[#c8c1b4]">
             Score across · probability up · gold line is the threshold
           </p>
         </div>

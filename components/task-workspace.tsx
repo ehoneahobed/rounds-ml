@@ -33,6 +33,7 @@ function TaskSession({ task }: { task: Task }) {
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<GradeResult | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
+  const [view, setView] = useTaskView();
   const codeRef = useRef("");
   const editedRef = useRef(false);
   const checkerRef = useRef<PythonChecker | null>(null);
@@ -51,13 +52,13 @@ function TaskSession({ task }: { task: Task }) {
       setRuntime(status);
       setRuntimeDetail(detail ?? null);
     });
-    checker.start();
+    checker.start(module.pyodidePackages);
     checkerRef.current = checker;
     return () => {
       checker.stop();
       checkerRef.current = null;
     };
-  }, [task.slug]);
+  }, [task.slug, module.pyodidePackages]);
 
   function onChange(value: string) {
     editedRef.current = true;
@@ -113,9 +114,11 @@ function TaskSession({ task }: { task: Task }) {
       const message = error instanceof Error ? error.message : "The checker failed.";
       if (message === "timeout") {
         setRunError(
-          `Stopped after ${Math.round(task.timeoutMs / 1000)} seconds. An infinite loop, or a scan that rebuilds label lists on every cut of the early-warning table, will do this. The Python runtime is reloading.`,
+          module.pyodidePackages.length > 0
+            ? `Stopped after ${Math.round(task.timeoutMs / 1000)} seconds. An infinite loop, or a grid with far more combinations than the brief asks for, will do this. The Python runtime is reloading.`
+            : `Stopped after ${Math.round(task.timeoutMs / 1000)} seconds. An infinite loop, or a scan that rebuilds label lists on every cut of the early-warning table, will do this. The Python runtime is reloading.`,
         );
-        checker.start();
+        checker.start(module.pyodidePackages);
       } else if (message !== "The Python runtime was restarted.") {
         setRunError(message);
       }
@@ -148,8 +151,11 @@ function TaskSession({ task }: { task: Task }) {
           from the module home when you want a backup.
         </p>
       ) : null}
-      <div className="mt-8 grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <section className="min-w-0">
+      <ViewSwitch view={view} onChange={setView} />
+      <div
+        className={`mt-6 grid min-w-0 grid-cols-1 gap-8 ${view === "both" ? "2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : ""}`}
+      >
+        <section className={`min-w-0 ${view === "code" ? "hidden" : ""} ${view === "brief" ? "max-w-3xl" : ""}`} aria-label="Instructions">
           <BlockView blocks={task.blocks} />
           {task.needsCohorts ? <CohortPreview moduleId={module.id} /> : null}
           {library.length > 0 ? (
@@ -166,11 +172,31 @@ function TaskSession({ task }: { task: Task }) {
               <p className="mt-2 text-muted">This list is from when you opened the task. Checks read whatever is saved at the moment you run them.</p>
             </details>
           ) : null}
+          {view === "brief" ? (
+            <div className="mt-8">
+              <Button type="button" onClick={() => setView("code")}>
+                Open the code editor &rarr;
+              </Button>
+            </div>
+          ) : null}
         </section>
-        <section className="min-w-0 lg:sticky lg:top-4 lg:self-start">
+        <section
+          aria-label="Code"
+          className={`min-w-0 ${view === "brief" ? "hidden" : ""} ${view === "both" ? "2xl:sticky 2xl:top-[8.5rem] 2xl:self-start" : ""}`}
+        >
           <div className="min-w-0 max-w-full overflow-hidden border border-navy bg-navy">
             <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-3 py-2">
               <p className="mr-auto font-mono text-xs text-[#c8c1b4]">{runtimeLabel(runtime, runtimeDetail)}</p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="border-white/20 text-[#f3efe6] hover:bg-white/10"
+                onClick={() => setView(view === "code" ? "both" : "code")}
+                title={view === "code" ? "Show the instructions again" : "Give the editor the full width"}
+              >
+                {view === "code" ? "Show instructions" : "Expand editor"}
+              </Button>
               <Button type="button" size="sm" variant="outline" className="border-white/20 text-[#f3efe6] hover:bg-white/10" onClick={reset}>
                 Reset
               </Button>
@@ -181,10 +207,17 @@ function TaskSession({ task }: { task: Task }) {
             {bootCode === null ? (
               <p className="p-4 font-mono text-sm text-[#c8c1b4]">Loading your draft…</p>
             ) : (
-              <CodeEditor key={`${task.slug}-${editorKey}`} initialCode={bootCode} onChange={onChange} onRun={() => void run()} />
+              <div className={editorHeight(view)}>
+                <CodeEditor key={`${task.slug}-${editorKey}`} initialCode={bootCode} onChange={onChange} onRun={() => void run()} />
+              </div>
             )}
           </div>
-          <p className="mt-2 text-xs text-muted">Cmd or Ctrl + Enter runs the checks. The first Python load is about 10 MB and then stays cached in the browser.</p>
+          <p className="mt-2 text-xs text-muted">
+            Cmd or Ctrl + Enter runs the checks.{" "}
+            {module.pyodidePackages.includes("scikit-learn")
+              ? "The first load fetches Python with pandas and scikit-learn, about 45 MB, then stays cached in the browser."
+              : "The first Python load is about 10 MB and then stays cached in the browser."}
+          </p>
           <ResultPanel result={result} runError={runError} passedCount={passedCount} />
         </section>
       </div>
@@ -210,6 +243,62 @@ function TaskSession({ task }: { task: Task }) {
       </div>
     </div>
   );
+}
+
+type TaskView = "both" | "brief" | "code";
+
+const VIEW_KEY = "rounds-task-view";
+const VIEWS: { id: TaskView; label: string; hint: string }[] = [
+  { id: "both", label: "Both", hint: "Instructions and code together: side by side on wide screens, stacked on smaller ones" },
+  { id: "brief", label: "Instructions", hint: "Only the instructions, at full width" },
+  { id: "code", label: "Code", hint: "Only the editor and the check results, at full width" },
+];
+
+/** The chosen layout, remembered in this browser for every task page. */
+function useTaskView(): [TaskView, (view: TaskView) => void] {
+  const [view, setViewState] = useState<TaskView>("both");
+  useEffect(() => {
+    const saved = window.localStorage.getItem(VIEW_KEY);
+    // Reading a saved preference after hydration; the server always renders "both".
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved === "brief" || saved === "code") setViewState(saved);
+  }, []);
+  function setView(next: TaskView) {
+    setViewState(next);
+    window.localStorage.setItem(VIEW_KEY, next);
+    window.scrollTo({ top: 0 });
+  }
+  return [view, setView];
+}
+
+function ViewSwitch({ view, onChange }: { view: TaskView; onChange: (view: TaskView) => void }) {
+  return (
+    <div className="no-print sticky top-[3.75rem] z-10 -mx-4 mt-6 flex flex-wrap items-center gap-3 border-b border-line bg-paper/95 px-4 py-2 backdrop-blur">
+      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Show</span>
+      <div role="group" aria-label="Choose what to show" className="inline-flex border border-line">
+        {VIEWS.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            title={option.hint}
+            aria-pressed={view === option.id}
+            onClick={() => onChange(option.id)}
+            className={`px-3 py-1.5 text-sm font-semibold ${
+              view === option.id ? "bg-green text-white" : "bg-white/60 text-ink hover:bg-secondary/60"
+            } border-l border-line first:border-l-0`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The editor scrolls inside a fixed height, so long files never push the page around. */
+function editorHeight(view: TaskView): string {
+  if (view === "code") return "h-[calc(100dvh-13rem)] min-h-[28.75rem]";
+  return "h-[28.75rem] 2xl:h-[calc(100dvh-16rem)] 2xl:min-h-[22rem]";
 }
 
 function runtimeLabel(status: RuntimeStatus, detail: string | null): string {
@@ -268,10 +357,42 @@ function CohortPreview({ moduleId }: { moduleId: string }) {
   const [headers, setHeaders] = useState<string[]>([]);
   const [rows, setRows] = useState<string[][]>([]);
   const isLinreg = moduleId === "linear-regression";
+  const isExport = moduleId === "scikit-learn";
 
   useEffect(() => {
     let cancelled = false;
-    if (isLinreg) {
+    if (isExport) {
+      fetch("/data/admissions.csv")
+        .then((response) => {
+          if (!response.ok) throw new Error("missing");
+          return response.text();
+        })
+        .then((text) => {
+          if (cancelled) return;
+          const lines = text.trim().split("\n");
+          const cols = lines[0]?.split(",") ?? [];
+          const body = lines.slice(1);
+          const labelIndex = cols.indexOf("deteriorated");
+          const positive = body.filter((line) => line.split(",")[labelIndex] === "1").length;
+          setSummary(
+            `${body.length} admissions in export A, ${cols.length} columns, ${positive} deteriorated (${(positive / Math.max(body.length, 1)).toFixed(3)}). Export B is held out and checked with the same rules.`,
+          );
+          const shown = ["patient_id", "admission_time", "arrival_mode", "sex", "lactate", "wbc", "deteriorated"];
+          setHeaders(shown);
+          setRows(
+            body.slice(0, 5).map((line) => {
+              const cells = line.split(",");
+              return shown.map((name) => {
+                const cell = cells[cols.indexOf(name)] ?? "";
+                return cell === "" ? "(blank)" : cell;
+              });
+            }),
+          );
+        })
+        .catch(() => {
+          if (!cancelled) setSummary("The export did not load. The checks still expect it at /data/admissions.csv.");
+        });
+    } else if (isLinreg) {
       fetch("/data/los_cohort_a.csv")
         .then((response) => {
           if (!response.ok) throw new Error("missing");
@@ -330,14 +451,14 @@ function CohortPreview({ moduleId }: { moduleId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [isLinreg]);
+  }, [isLinreg, isExport]);
 
   return (
     <figure className="mt-6">
       <p className="text-sm text-muted">{summary}</p>
       {rows.length > 0 ? (
         <div className="mt-2 overflow-x-auto border border-line">
-          <table className="w-full min-w-[36rem] text-left text-sm">
+          <table className="w-full min-w-[30rem] text-left text-sm">
             <thead className="bg-secondary/70">
               <tr>
                 {headers.map((header) => (
@@ -362,7 +483,9 @@ function CohortPreview({ moduleId }: { moduleId: string }) {
         </div>
       ) : null}
       <figcaption className="mt-2 text-sm text-muted">
-        {isLinreg
+        {isExport
+          ? "The first five rows exactly as the file has them. The end-of-stay columns (lactate_h30, icu_transfer, los_days, discharge_disposition, death_in_hospital) are in the file too, and stay out of X."
+          : isLinreg
           ? "Five rows, not the whole file. Death, discharge disposition, and the hour-30 lactate are in the file and are not features."
           : "Five rows, not the whole file. Death, length of stay, and the hour-30 lactate are in the file and are not in this preview on purpose."}
       </figcaption>

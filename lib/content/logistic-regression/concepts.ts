@@ -2,7 +2,7 @@ import type { Concept } from "@/lib/content/types";
 
 /**
  * Logistic-regression concepts in teaching order.
- * Builds on the linear score from Module 02; owns probability and classification metrics.
+ * Builds on the linear score from the linear-regression module; owns probability and classification metrics.
  */
 export const concepts: Concept[] = [
   {

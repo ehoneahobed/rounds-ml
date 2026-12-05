@@ -48,8 +48,8 @@ export function Shell({ children }: { children: ReactNode }) {
     <ModuleProvider module={module}>
       {module ? (
         <div className="flex min-h-full flex-1 flex-col">
-          <header className="no-print sticky top-0 z-20 border-b border-line bg-paper">
-            <div className="flex items-center gap-3 px-3 py-3 sm:px-4">
+          <header className="no-print sticky top-0 z-20 h-[3.75rem] border-b border-line bg-paper">
+            <div className="flex h-full items-center gap-3 px-3 sm:px-4">
               <button
                 type="button"
                 className="rounded-md border border-line px-2.5 py-1.5 text-sm font-semibold hover:bg-secondary/60 md:hidden"

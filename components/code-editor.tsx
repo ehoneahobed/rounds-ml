@@ -1,6 +1,8 @@
 "use client";
 
 import { python } from "@codemirror/lang-python";
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { tags as t } from "@lezer/highlight";
 import { Prec } from "@codemirror/state";
 import { EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
@@ -14,7 +16,7 @@ const theme = EditorView.theme(
       maxWidth: "100%",
       backgroundColor: "#141c27",
       color: "#e7e1d4",
-      fontSize: "13.5px",
+      fontSize: "0.84375rem",
     },
     ".cm-scroller": {
       fontFamily: "var(--font-plex), ui-monospace, monospace",
@@ -22,9 +24,11 @@ const theme = EditorView.theme(
       overflow: "auto",
       maxWidth: "100%",
     },
-    ".cm-content": { padding: "12px 0" },
-    ".cm-gutters": { backgroundColor: "#101820", color: "#8d877c", border: "none" },
-    ".cm-activeLine": { backgroundColor: "rgba(255,255,255,0.04)" },
+    ".cm-content": { padding: "0.75rem 0" },
+    ".cm-gutters": { backgroundColor: "#101820", color: "#9a9488", border: "none" },
+    ".cm-activeLine": { backgroundColor: "rgba(255,255,255,0.05)" },
+    ".cm-matchingBracket, &.cm-focused .cm-matchingBracket": { backgroundColor: "rgba(140,207,255,0.18)", outline: "none" },
+    ".cm-foldPlaceholder": { backgroundColor: "#24303f", border: "none", color: "#cfd6e0" },
     ".cm-activeLineGutter": { backgroundColor: "rgba(255,255,255,0.04)" },
     ".cm-cursor": { borderLeftColor: "#f3efe6" },
     "&.cm-focused": { outline: "none" },
@@ -32,6 +36,24 @@ const theme = EditorView.theme(
   },
   { dark: true },
 );
+
+/**
+ * Colours chosen for the dark editor background (#141c27). Every one has at least
+ * 7:1 contrast against it, so code stays readable at any font size.
+ */
+const darkHighlight = HighlightStyle.define([
+  { tag: [t.keyword, t.controlKeyword, t.definitionKeyword, t.moduleKeyword, t.operatorKeyword], color: "#f2a7d0" },
+  { tag: [t.function(t.variableName), t.function(t.definition(t.variableName)), t.function(t.propertyName)], color: "#8ccfff" },
+  { tag: [t.definition(t.variableName), t.definition(t.propertyName)], color: "#8ccfff" },
+  { tag: [t.string, t.special(t.string), t.docString], color: "#a9dc8f" },
+  { tag: [t.comment, t.lineComment, t.blockComment], color: "#a3acb8", fontStyle: "italic" },
+  { tag: [t.number, t.bool, t.null, t.atom], color: "#f8c98a" },
+  { tag: [t.className, t.typeName, t.standard(t.variableName)], color: "#f5dc8c" },
+  { tag: [t.self, t.special(t.variableName)], color: "#ffb59c" },
+  { tag: [t.operator, t.punctuation, t.bracket, t.separator], color: "#cfd6e0" },
+  { tag: [t.propertyName, t.variableName], color: "#e7e1d4" },
+  { tag: t.invalid, color: "#ff8f8f" },
+]);
 
 /**
  * A Python editor that reports every change and runs on Cmd/Ctrl+Enter.
@@ -77,6 +99,8 @@ export function CodeEditor({
           basicSetup,
           python(),
           theme,
+          // Prec.highest so these colours win over basicSetup's light-background defaults.
+          Prec.highest(syntaxHighlighting(darkHighlight)),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) onChangeRef.current(update.state.doc.toString());
           }),
@@ -88,5 +112,5 @@ export function CodeEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <div ref={parentRef} className="h-full max-w-full min-h-[460px] min-w-0" />;
+  return <div ref={parentRef} className="h-full max-w-full min-w-0" />;
 }

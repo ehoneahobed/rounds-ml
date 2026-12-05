@@ -32,7 +32,7 @@ export function ForestLab() {
     <div className="ml-[calc(50%-50vw)] w-screen px-3 sm:px-4">
       <div className="mx-auto grid min-h-[calc(100vh-9.5rem)] max-w-[88rem] overflow-hidden border border-[#243140] bg-[#101820] lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="relative min-h-[28rem] space-y-4 bg-[#101820] p-6">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#c8c1b4]">Teaching row · new patient</p>
+          <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-[#c8c1b4]">Teaching row · new patient</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {active.map((tree) => (
               <div key={tree.id} className="border border-[#3a4a5c] bg-[#16202b] px-4 py-4 text-[#f3efe6]">

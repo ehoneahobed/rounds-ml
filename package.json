@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start -p 3457 -H 127.0.0.1",
     "lint": "eslint",
-    "test:curriculum": "python3 -m unittest curriculum.test_solution curriculum.linear_regression.test_solution curriculum.logistic_regression.test_solution curriculum.random_forests.test_solution"
+    "test:curriculum": "python3 -m unittest curriculum.test_solution curriculum.linear_regression.test_solution curriculum.logistic_regression.test_solution curriculum.random_forests.test_solution",
+    "test:scikit-learn": "node scripts/check-scikit-learn.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.1",
@@ -15,6 +16,7 @@
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.15",
+    "@lezer/highlight": "^1.2.5",
     "@radix-ui/react-slot": "^1.5.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
@@ -38,6 +40,7 @@
     "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
+    "pyodide": "^0.29.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

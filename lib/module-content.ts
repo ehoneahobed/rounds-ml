@@ -21,6 +21,19 @@ import {
   TOTAL_POINTS as introPoints,
 } from "@/lib/content/introduction/tasks";
 import {
+  conceptBySlug as sklearnConceptBySlug,
+  conceptNeighbors as sklearnConceptNeighbors,
+  concepts as sklearnConcepts,
+} from "@/lib/content/scikit-learn/concepts";
+import { PASS_MARK as sklearnPassMark, questions as sklearnQuestions } from "@/lib/content/scikit-learn/quiz";
+import {
+  earlierTasks as sklearnEarlierTasks,
+  LEVEL_LABELS as sklearnLevels,
+  taskBySlug as sklearnTaskBySlug,
+  tasks as sklearnTasks,
+  TOTAL_POINTS as sklearnPoints,
+} from "@/lib/content/scikit-learn/tasks";
+import {
   conceptBySlug as lineConceptBySlug,
   conceptNeighbors as lineConceptNeighbors,
   concepts as lineConcepts,
@@ -96,6 +109,27 @@ const INTRO_CONTENT: ModuleContent = {
   levelLabels: introLevels,
   totalPoints: introPoints,
   wardNote: null,
+};
+
+const SKLEARN_CONTENT: ModuleContent = {
+  concepts: sklearnConcepts,
+  conceptBySlug: sklearnConceptBySlug,
+  conceptNeighbors: sklearnConceptNeighbors,
+  questions: sklearnQuestions,
+  passMark: sklearnPassMark,
+  tasks: sklearnTasks,
+  taskBySlug: sklearnTaskBySlug,
+  earlierTasks: sklearnEarlierTasks,
+  levelLabels: sklearnLevels,
+  totalPoints: sklearnPoints,
+  wardNote: {
+    title: "Ward note",
+    lead: "Write this the way you would open a model review. Three short answers, each at least a sentence, and an honest tick that you checked a number by hand. Nothing here is uploaded.",
+    refusedLabel: "Which columns did your pipeline refuse, and what decision time made them illegal?",
+    thresholdLabel: "Which model did you ship, where did the threshold come from, and what did the later patients get?",
+    failureLabel: "Name one way this pipeline fails on a real ward (a new assay, a new arrival route, a scikit-learn upgrade, drift in who gets a lactate).",
+    handLabel: "I worked at least one threshold or confusion-matrix rate by hand before I trusted the editor.",
+  },
 };
 
 const LINE_CONTENT: ModuleContent = {
@@ -184,6 +218,7 @@ const FOREST_CONTENT: ModuleContent = {
 
 const BY_ID: Record<ModuleId, ModuleContent> = {
   introduction: INTRO_CONTENT,
+  "scikit-learn": SKLEARN_CONTENT,
   "linear-regression": LINE_CONTENT,
   "logistic-regression": LOG_CONTENT,
   "decision-trees": TREE_CONTENT,

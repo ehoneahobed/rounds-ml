@@ -5,6 +5,7 @@
 
 export type ModuleId =
   | "introduction"
+  | "scikit-learn"
   | "linear-regression"
   | "logistic-regression"
   | "decision-trees"
@@ -39,6 +40,8 @@ export type ModuleMeta = {
   graderTestsPath: string;
   /** Cohort files copied into the Pyodide filesystem when a task asks for them. */
   cohortFiles: { url: string; path: string }[];
+  /** Pyodide packages the checker loads before the first run (empty for pure-Python modules). */
+  pyodidePackages: string[];
   /** Interactive lab, if this module has one. */
   lab: LabKind;
   /** Whether the module ends with a ward note. */
@@ -57,14 +60,39 @@ export const INTRODUCTION: ModuleMeta = {
   summary: "What ML is, how models learn, and where the rest of Rounds sits on the map.",
   graderTestsPath: "/grader/introduction/tests",
   cohortFiles: [],
+  pyodidePackages: [],
   lab: null,
   hasWardNote: false,
   github: null,
 };
 
+export const SCIKIT_LEARN: ModuleMeta = {
+  id: "scikit-learn",
+  code: "0x02",
+  title: "scikit-learn",
+  basePath: "/scikit-learn",
+  storageKey: "rounds-scikit-learn-v1",
+  taskCodePrefix: "rounds-sklearn-task-code",
+  summary: "Use Python’s main machine-learning library step by step: load data, test fairly, clean it, measure how good a model is, compare models, adjust them, and make predictions.",
+  graderTestsPath: "/grader/scikit-learn/tests",
+  cohortFiles: [
+    { url: "/data/admissions.csv", path: "/data/admissions.csv" },
+    { url: "/data/admissions_b.csv", path: "/data/admissions_b.csv" },
+  ],
+  pyodidePackages: ["numpy", "pandas", "scikit-learn"],
+  lab: null,
+  hasWardNote: true,
+  github: {
+    suggestedName: "rounds-0x02-scikit-learn",
+    description: "Rounds 0x02 — the scikit-learn workflow, ending in a shipped hour-6 early-warning pipeline.",
+    defaultVisibility: "private",
+    layout: "flat",
+  },
+};
+
 export const LINEAR_REGRESSION: ModuleMeta = {
   id: "linear-regression",
-  code: "0x02",
+  code: "0x03",
   title: "Linear regression",
   basePath: "/linear-regression",
   storageKey: "rounds-linear-regression-v1",
@@ -75,11 +103,12 @@ export const LINEAR_REGRESSION: ModuleMeta = {
     { url: "/data/los_cohort_a.csv", path: "/data/los_cohort_a.csv" },
     { url: "/data/los_cohort_b.csv", path: "/data/los_cohort_b.csv" },
   ],
+  pyodidePackages: [],
   lab: "line",
   hasWardNote: true,
   github: {
-    suggestedName: "rounds-0x02-linear-regression",
-    description: "Rounds 0x02 — linear regression from scratch, ending in hour-6 length of stay.",
+    suggestedName: "rounds-0x03-linear-regression",
+    description: "Rounds 0x03 — linear regression from scratch, ending in hour-6 length of stay.",
     defaultVisibility: "private",
     layout: "flat",
   },
@@ -87,7 +116,7 @@ export const LINEAR_REGRESSION: ModuleMeta = {
 
 export const LOGISTIC_REGRESSION: ModuleMeta = {
   id: "logistic-regression",
-  code: "0x03",
+  code: "0x04",
   title: "Logistic regression",
   basePath: "/logistic-regression",
   storageKey: "rounds-logistic-regression-v1",
@@ -98,11 +127,12 @@ export const LOGISTIC_REGRESSION: ModuleMeta = {
     { url: "/data/cohort_a.json", path: "/data/cohort_a.json" },
     { url: "/data/cohort_b.json", path: "/data/cohort_b.json" },
   ],
+  pyodidePackages: [],
   lab: "sigmoid",
   hasWardNote: true,
   github: {
-    suggestedName: "rounds-0x03-logistic-regression",
-    description: "Rounds 0x03 — logistic regression from scratch, ending in hour-6 early warning.",
+    suggestedName: "rounds-0x04-logistic-regression",
+    description: "Rounds 0x04 — logistic regression from scratch, ending in hour-6 early warning.",
     defaultVisibility: "private",
     layout: "flat",
   },
@@ -110,7 +140,7 @@ export const LOGISTIC_REGRESSION: ModuleMeta = {
 
 export const DECISION_TREES: ModuleMeta = {
   id: "decision-trees",
-  code: "0x04",
+  code: "0x05",
   title: "Decision trees",
   basePath: "/decision-trees",
   storageKey: "rounds-decision-trees-v1",
@@ -121,11 +151,12 @@ export const DECISION_TREES: ModuleMeta = {
     { url: "/data/cohort_a.json", path: "/data/cohort_a.json" },
     { url: "/data/cohort_b.json", path: "/data/cohort_b.json" },
   ],
+  pyodidePackages: [],
   lab: "tree",
   hasWardNote: true,
   github: {
-    suggestedName: "rounds-0x04-decision-trees",
-    description: "Rounds 0x04 — CART from scratch, ending in an hour-6 early-warning tree.",
+    suggestedName: "rounds-0x05-decision-trees",
+    description: "Rounds 0x05 — CART from scratch, ending in an hour-6 early-warning tree.",
     defaultVisibility: "private",
     layout: "flat",
   },
@@ -133,7 +164,7 @@ export const DECISION_TREES: ModuleMeta = {
 
 export const RANDOM_FORESTS: ModuleMeta = {
   id: "random-forests",
-  code: "0x05",
+  code: "0x06",
   title: "Random forests",
   basePath: "/random-forests",
   storageKey: "rounds-random-forests-v1",
@@ -144,19 +175,21 @@ export const RANDOM_FORESTS: ModuleMeta = {
     { url: "/data/cohort_a.json", path: "/data/cohort_a.json" },
     { url: "/data/cohort_b.json", path: "/data/cohort_b.json" },
   ],
+  pyodidePackages: [],
   lab: "forest",
   hasWardNote: true,
   github: {
-    suggestedName: "rounds-0x05-random-forests",
-    description: "Rounds 0x05 — bagged trees with random features, ending in hour-6 forest early warning.",
+    suggestedName: "rounds-0x06-random-forests",
+    description: "Rounds 0x06 — bagged trees with random features, ending in hour-6 forest early warning.",
     defaultVisibility: "private",
     layout: "flat",
   },
 };
 
-/** Teaching order: map first, then supervised models that build on each other. */
+/** Teaching order: the map, the library workflow, then supervised models built from scratch. */
 export const MODULES: ModuleMeta[] = [
   INTRODUCTION,
+  SCIKIT_LEARN,
   LINEAR_REGRESSION,
   LOGISTIC_REGRESSION,
   DECISION_TREES,

@@ -8,6 +8,21 @@
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.29.0/full/pyodide.mjs";
 
 let pyodideReady = null;
+let packagesReady = null;
+
+/** Load extra packages once per worker. Importing them here keeps the first check fast. */
+async function loadPackages(pyodide, packages) {
+  if (!packagesReady) {
+    packagesReady = (async () => {
+      if (packages.length === 0) return;
+      await pyodide.loadPackage(packages, { messageCallback: () => {} });
+      if (packages.includes("scikit-learn")) {
+        await pyodide.runPythonAsync("import pandas, sklearn.pipeline, sklearn.compose, sklearn.model_selection");
+      }
+    })();
+  }
+  return packagesReady;
+}
 
 async function getPyodide() {
   if (!pyodideReady) {
@@ -29,10 +44,12 @@ self.onmessage = async (event) => {
   const message = event.data;
   if (message.type === "warmup") {
     try {
-      await getPyodide();
+      const pyodide = await getPyodide();
+      await loadPackages(pyodide, Array.isArray(message.packages) ? message.packages : []);
       self.postMessage({ type: "ready" });
     } catch (error) {
       pyodideReady = null;
+      packagesReady = null;
       self.postMessage({ type: "boot-error", error: error instanceof Error ? error.message : String(error) });
     }
     return;

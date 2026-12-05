@@ -146,7 +146,7 @@ git push -u origin main`}</pre>
             id="github-repo-url"
             type="url"
             inputMode="url"
-            placeholder="https://github.com/you/rounds-0x04-decision-trees"
+            placeholder={`https://github.com/you/${activeModule.github?.suggestedName ?? "rounds-module"}`}
             value={urlValue}
             onChange={(event) => {
               setUrlDraft(event.target.value);

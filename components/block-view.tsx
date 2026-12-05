@@ -57,12 +57,12 @@ function BlockItem({ block }: { block: Block }) {
     case "code":
       return (
         <figure className="my-4">
-          <pre className="overflow-x-auto bg-navy p-4 font-mono text-[13px] leading-relaxed text-[#e7e1d4]">{block.code}</pre>
-          {block.caption ? <figcaption className="mt-1 text-sm text-muted">{block.caption}</figcaption> : null}
+          <pre className="overflow-x-auto bg-navy p-4 font-mono text-[0.9375rem] leading-relaxed text-[#e7e1d4]">{block.code}</pre>
+          {block.caption ? <figcaption className="mt-1 text-base text-muted">{block.caption}</figcaption> : null}
         </figure>
       );
     case "terminal":
-      return <pre className="my-4 overflow-x-auto border border-line bg-[#241f1a] p-4 font-mono text-[13px] leading-relaxed text-[#f3efe6]">{block.text}</pre>;
+      return <pre className="my-4 overflow-x-auto border border-line bg-[#241f1a] p-4 font-mono text-[0.9375rem] leading-relaxed text-[#f3efe6]">{block.text}</pre>;
     case "table":
       return <DataTable caption={block.caption} headers={block.headers} rows={block.rows} />;
     case "callout":
@@ -81,7 +81,7 @@ function BlockItem({ block }: { block: Block }) {
       return <LabCard />;
     case "paths":
       return (
-        <pre className="my-4 overflow-x-auto border border-line bg-navy p-4 font-mono text-[13px] leading-relaxed text-[#e7e1d4]">
+        <pre className="my-4 overflow-x-auto border border-line bg-navy p-4 font-mono text-[0.8125rem] leading-relaxed text-[#e7e1d4]">
           {figures.trace.paths.join("\n")}
         </pre>
       );
@@ -96,7 +96,7 @@ function DataTable({ caption, headers, rows }: { caption?: string; headers: stri
   return (
     <figure className="my-5 max-w-full">
       <div className="overflow-x-auto border border-line">
-        <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
+        <table className="w-full min-w-[22rem] border-collapse text-left text-base leading-snug">
           <thead className="bg-secondary/70">
             <tr>
               {headers.map((header) => (
@@ -110,8 +110,8 @@ function DataTable({ caption, headers, rows }: { caption?: string; headers: stri
             {rows.map((row) => (
               <tr key={row.join("|")} className="border-t border-line">
                 {row.map((cell, index) => (
-                  <td key={`${cell}-${index}`} className="px-3 py-2 font-mono text-[13px]">
-                    {cell}
+                  <td key={`${cell}-${index}`} className="px-3 py-2.5 align-top tabular-nums">
+                    <RichText text={cell} />
                   </td>
                 ))}
               </tr>
@@ -119,7 +119,7 @@ function DataTable({ caption, headers, rows }: { caption?: string; headers: stri
           </tbody>
         </table>
       </div>
-      {caption ? <figcaption className="mt-2 text-sm text-muted">{caption}</figcaption> : null}
+      {caption ? <figcaption className="mt-2 text-base text-muted">{caption}</figcaption> : null}
     </figure>
   );
 }

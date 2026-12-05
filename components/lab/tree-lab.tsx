@@ -59,7 +59,7 @@ export function TreeLab() {
             selectedIndex={selectedIndex}
             onSelect={setSelectedIndex}
           />
-          <p className="pointer-events-none absolute bottom-3 left-3 right-3 text-center font-mono text-[11px] text-[#c8c1b4]">
+          <p className="pointer-events-none absolute bottom-3 left-3 right-3 text-center font-mono text-[0.6875rem] text-[#c8c1b4]">
             Drag to turn · Scroll to zoom · Right-drag to move
           </p>
           <div className="pointer-events-none absolute left-3 top-3 flex gap-3 text-xs text-[#e7e1d4]">
@@ -193,7 +193,7 @@ function Slider({ label, min, max, step, value, onChange }: { label: string; min
 function Readout({ label, value }: { label: string; value: string }) {
   return (
     <div className="border border-line bg-white/70 px-3 py-2">
-      <dt className="text-[11px] uppercase tracking-[0.12em] text-muted">{label}</dt>
+      <dt className="text-[0.6875rem] uppercase tracking-[0.12em] text-muted">{label}</dt>
       <dd className="font-mono">{value}</dd>
     </div>
   );

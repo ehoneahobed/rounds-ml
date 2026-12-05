@@ -46,23 +46,23 @@ export function ModuleSidebar({ module, collapsed, mobileOpen, onCloseMobile }: 
 
       <aside
         id="module-sidebar"
-        className={`no-print fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-paper transition-[width,transform] duration-200 md:static md:z-0 md:translate-x-0 ${desktopWidth} ${mobileTranslate}`}
+        className={`no-print fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-paper transition-[width,transform] duration-200 md:sticky md:top-[3.75rem] md:bottom-auto md:z-0 md:h-[calc(100dvh-3.75rem)] md:self-start md:translate-x-0 ${desktopWidth} ${mobileTranslate}`}
         aria-label="Module"
       >
         <div className={`border-b border-line px-3 py-4 ${compact ? "md:px-2" : ""}`}>
           {!compact ? (
             <>
-              <p className="font-mono text-[11px] text-muted">{module.code}</p>
+              <p className="font-mono text-[0.6875rem] text-muted">{module.code}</p>
               <p className="mt-1 font-serif text-xl leading-tight tracking-tight">{module.title}</p>
             </>
           ) : (
-            <p className="text-center font-mono text-[11px] text-muted" title={module.title}>
+            <p className="text-center font-mono text-[0.6875rem] text-muted" title={module.title}>
               {module.code.replace("0x", "")}
             </p>
           )}
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-2 py-3 text-sm">
+        <nav className="flex-1 overflow-y-auto px-2 py-3 text-[0.9375rem]">
           <NavLink
             href={overviewHref}
             active={pathname === overviewHref}
@@ -178,7 +178,7 @@ function NavGroup({ label, compact, children }: { label: string; compact: boolea
   return (
     <div className="mt-4">
       {!compact ? (
-        <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{label}</p>
+        <p className="px-2 pb-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted">{label}</p>
       ) : (
         <p className="sr-only">{label}</p>
       )}

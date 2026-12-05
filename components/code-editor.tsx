@@ -14,7 +14,7 @@ const theme = EditorView.theme(
       maxWidth: "100%",
       backgroundColor: "#141c27",
       color: "#e7e1d4",
-      fontSize: "13.5px",
+      fontSize: "0.84375rem",
     },
     ".cm-scroller": {
       fontFamily: "var(--font-plex), ui-monospace, monospace",
@@ -22,7 +22,7 @@ const theme = EditorView.theme(
       overflow: "auto",
       maxWidth: "100%",
     },
-    ".cm-content": { padding: "12px 0" },
+    ".cm-content": { padding: "0.75rem 0" },
     ".cm-gutters": { backgroundColor: "#101820", color: "#8d877c", border: "none" },
     ".cm-activeLine": { backgroundColor: "rgba(255,255,255,0.04)" },
     ".cm-activeLineGutter": { backgroundColor: "rgba(255,255,255,0.04)" },
@@ -88,5 +88,5 @@ export function CodeEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <div ref={parentRef} className="h-full max-w-full min-h-[460px] min-w-0" />;
+  return <div ref={parentRef} className="h-full max-w-full min-h-[28.75rem] min-w-0" />;
 }

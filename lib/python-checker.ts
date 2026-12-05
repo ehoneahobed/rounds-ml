@@ -37,8 +37,11 @@ export class PythonChecker {
 
   constructor(private readonly onStatus: (status: RuntimeStatus, detail?: string) => void) {}
 
-  /** Boot Pyodide. Safe to call again after a timeout killed the worker. */
-  start(): void {
+  /**
+   * Boot Pyodide and load `packages` (for example scikit-learn) before reporting ready.
+   * Safe to call again after a timeout killed the worker; the browser cache keeps the wheels.
+   */
+  start(packages: string[] = []): void {
     this.stop();
     this.onStatus("loading");
     const worker = new Worker("/pyodide-worker.js", { type: "module" });
@@ -68,7 +71,7 @@ export class PythonChecker {
     worker.onerror = () => {
       this.onStatus("error", "The Python worker crashed while starting.");
     };
-    worker.postMessage({ type: "warmup" });
+    worker.postMessage({ type: "warmup", packages });
   }
 
   /**

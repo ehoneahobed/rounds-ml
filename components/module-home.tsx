@@ -10,6 +10,8 @@ import { useStudyProgress, wardNoteComplete } from "@/lib/progress";
 const LEADS: Record<ModuleId, string> = {
   introduction:
     "A map before the hike: what machine learning is, how the paradigms differ, and why the next modules build in this order. Examples come from several domains on purpose.",
+  "scikit-learn":
+    "Learn scikit-learn, the tool most people use for machine learning in Python, one step at a time: load data, set some aside for testing, clean it, measure how good a model is, compare models, adjust them, and make predictions. To practise, the tasks use one made-up example dataset of hospital stays and build a small early-warning score from it. No maths is needed, and everything runs in your browser.",
   "linear-regression":
     "Predict a number with a line. Same tool whether the label is price, delay, score, or—in this module’s project—length of stay.",
   "logistic-regression":

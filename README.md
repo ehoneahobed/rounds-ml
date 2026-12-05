@@ -72,6 +72,26 @@ These are the rules the pages, the starters, and the checkers share. The concept
 
 **Early warning.** Fit only `age`, `sex`, `hr`, `sbp`, `rr`, `temp`, `spo2`, `lactate`, `creatinine`, `wbc`, `diabetes`, and `heart_failure`. The depth cap is 4. The leaf size is at least 10. The threshold is chosen on the training probabilities for class 1, at a sensitivity target of 0.80. Patients are split in time, with a test fraction of 0.25, and the tree is fit on the training side only.
 
+## Module 0x02 · scikit-learn
+
+The second module teaches the library workflow before the from-scratch modules, following the roadmap: data loading, train-test data, data preparation, evaluation, model selection, tuning, and prediction. It has eight concept pages, a 14-question check (pass at 10), eight tasks (62 points), and a ward note. Routes live under `/scikit-learn`.
+
+Unlike the other modules, its checker runs **real scikit-learn**. When a task page opens, the worker loads `numpy`, `pandas`, and `scikit-learn` from the Pyodide CDN (scikit-learn 1.7, pandas 2.3), about 45 MB on the first visit and cached after that. A module asks for packages through `pyodidePackages` in `lib/modules.ts`.
+
+The data is the hour-6 cohort as a hospital export: `public/data/admissions.csv` (shown) and `admissions_b.csv` (held out). It has 600 rows each, lactate written as `not_drawn` when it was never ordered, blank cells, text categories (`sex`, `arrival_mode`), and the end-of-stay columns still attached. The first 500 rows are cohorts A and B. `curriculum/scikit_learn/export.py` generates both files:
+
+```bash
+python3 -m curriculum.scikit_learn.export
+```
+
+The answer key is `curriculum/scikit_learn/reference_solution.py`. Its tests run in the same Pyodide build the browser uses, so they need Node rather than a local scikit-learn:
+
+```bash
+npm run test:scikit-learn
+```
+
+That runs the answer key through every checker in `public/grader/scikit-learn/tests/` and confirms that planted mistakes fail. The mistakes include preprocessing outside cross-validation, a scaler fit on all rows, an unstratified split, a threshold chosen in-sample, and a leaky feature. The project bar is sensitivity ≥ 0.70 and specificity ≥ 0.60 on the latest 150 admissions of both exports. Logistic regression, trees, forests, and gradient boosting all clear it.
+
 ## Repository map
 
 | Path | What it is |
@@ -87,6 +107,8 @@ These are the rules the pages, the starters, and the checkers share. The concept
 | `curriculum/cohort.py` | The generator for the two cohorts |
 | `curriculum/figures.py` | The numbers drawn on the concept pages |
 | `curriculum/test_solution.py` | Runs the answer key through every checker |
+| `curriculum/scikit_learn/` | The scikit-learn module's export generator and answer key |
+| `scripts/check-scikit-learn.mjs` | Runs that answer key through its checkers in Pyodide |
 | `data/figures.json` | Frozen output of `python3 -m curriculum.figures` |
 
 ## Adding the next module

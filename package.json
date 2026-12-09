@@ -8,7 +8,8 @@
     "start": "next start -p 3457 -H 127.0.0.1",
     "lint": "eslint",
     "test:curriculum": "python3 -m unittest curriculum.test_solution curriculum.linear_regression.test_solution curriculum.logistic_regression.test_solution curriculum.random_forests.test_solution",
-    "test:scikit-learn": "node scripts/check-scikit-learn.mjs"
+    "test:scikit-learn": "node scripts/check-scikit-learn.mjs",
+    "test:svm": "node scripts/check-svm.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.1",

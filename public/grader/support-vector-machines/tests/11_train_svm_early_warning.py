@@ -1,14 +1,15 @@
 """Project checker: honest time split, training-only fitting, and real reports."""
 
 import os
+import math
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.metrics import confusion_matrix, roc_auc_score
 
 DATA = os.environ.get("ROUNDS_DATA", "/data")
 NUMERIC_COLUMNS = ["age", "hr", "sbp", "rr", "temp", "spo2", "lactate", "creatinine", "wbc", "diabetes", "heart_failure"]
@@ -18,11 +19,32 @@ LEGAL = set(HOUR6_COLUMNS)
 
 
 def logistic_pipeline():
-    """The prescribed, independently rebuilt baseline for the comparison."""
+    """A reference baseline used only to sanity-check the comparison report."""
     numeric = Pipeline([("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())])
     categorical = Pipeline([("impute", SimpleImputer(strategy="most_frequent")), ("onehot", OneHotEncoder(handle_unknown="ignore"))])
     prep = ColumnTransformer([("num", numeric, NUMERIC_COLUMNS), ("cat", categorical, CATEGORICAL_COLUMNS)])
     return Pipeline([("prep", prep), ("model", LogisticRegression(max_iter=1000, random_state=0))])
+
+
+def reference_patient_time_split(df, test_fraction=0.25):
+    """Rebuild the documented patient-level split without student helpers."""
+    first = df.groupby("patient_id", sort=False)["admission_time"].min()
+    patients = sorted(first.index, key=lambda patient: (first[patient], str(patient)))
+    n_test = min(max(math.ceil(len(patients) * test_fraction), 1), len(patients) - 1)
+    test_ids = set(patients[-n_test:])
+    return df.loc[~df["patient_id"].isin(test_ids)].copy(), df.loc[df["patient_id"].isin(test_ids)].copy()
+
+
+def reference_metrics(y_true, probability, threshold):
+    """Score a report locally so checker correctness never depends on a submission."""
+    y_true = np.asarray(y_true, dtype=int)
+    predicted = np.asarray(probability, dtype=float) >= float(threshold)
+    tn, fp, fn, tp = confusion_matrix(y_true, predicted, labels=[0, 1]).ravel()
+    return {
+        "sensitivity": float(tp / (tp + fn)) if tp + fn else 0.0,
+        "specificity": float(tn / (tn + fp)) if tn + fp else 0.0,
+        "auc": float(roc_auc_score(y_true, probability)),
+    }
 
 
 for filename in ("admissions.csv", "admissions_b.csv"):
@@ -32,7 +54,9 @@ for filename in ("admissions.csv", "admissions_b.csv"):
     # MinMax/Robust scaler, or StandardScaler—not only StandardScaler.fit.
     fit_sizes = []
     original_pipeline_fit = Pipeline.fit
+    original_pipeline_fit_transform = Pipeline.fit_transform
     original_transformer_fit = ColumnTransformer.fit
+    original_transformer_fit_transform = ColumnTransformer.fit_transform
 
     def watched_pipeline_fit(self, X, y=None, **params):
         fit_sizes.append(len(X))
@@ -42,13 +66,25 @@ for filename in ("admissions.csv", "admissions_b.csv"):
         fit_sizes.append(len(X))
         return original_transformer_fit(self, X, y, **params)
 
+    def watched_pipeline_fit_transform(self, X, y=None, **params):
+        fit_sizes.append(len(X))
+        return original_pipeline_fit_transform(self, X, y, **params)
+
+    def watched_transformer_fit_transform(self, X, y=None, **params):
+        fit_sizes.append(len(X))
+        return original_transformer_fit_transform(self, X, y, **params)
+
     Pipeline.fit = watched_pipeline_fit
+    Pipeline.fit_transform = watched_pipeline_fit_transform
     ColumnTransformer.fit = watched_transformer_fit
+    ColumnTransformer.fit_transform = watched_transformer_fit_transform
     try:
         result = train_svm_early_warning(os.path.join(DATA, filename))
     finally:
         Pipeline.fit = original_pipeline_fit
+        Pipeline.fit_transform = original_pipeline_fit_transform
         ColumnTransformer.fit = original_transformer_fit
+        ColumnTransformer.fit_transform = original_transformer_fit_transform
 
     check(f"{label}: result has project fields", isinstance(result, dict) and {"model", "threshold", "features", "metrics", "logistic_metrics"} <= set(result), str(type(result)))
     if not isinstance(result, dict) or not {"model", "threshold", "features", "metrics", "logistic_metrics"} <= set(result):
@@ -58,31 +94,31 @@ for filename in ("admissions.csv", "admissions_b.csv"):
     model = result["model"]
     check(f"{label}: fitted model returns probabilities", hasattr(model, "predict_proba") and hasattr(model, "classes_"), type(model).__name__)
     check(f"{label}: threshold is a probability", 0.0 < float(result["threshold"]) < 1.0, str(result["threshold"]))
-    check(f"{label}: no preprocessing fit includes future patients", max(fit_sizes, default=0) <= 450, str(fit_sizes))
+    raw = pd.read_csv(os.path.join(DATA, filename), na_values=["not_drawn"], parse_dates=["admission_time"])
+    train, held_out = reference_patient_time_split(raw)
+    check(f"{label}: no preprocessing fit includes future patients", max(fit_sizes, default=0) <= len(train), str(fit_sizes))
     for key in ("sensitivity", "specificity", "auc"):
         check(f"{label}: reports SVM {key}", key in result["metrics"] and isinstance(result["metrics"][key], float), str(result["metrics"]))
         check(f"{label}: reports logistic {key}", key in result["logistic_metrics"] and isinstance(result["logistic_metrics"][key], float), str(result["logistic_metrics"]))
     check(f"{label}: future sensitivity is useful", result["metrics"]["sensitivity"] >= 0.65, str(result["metrics"]))
     check(f"{label}: future specificity is useful", result["metrics"]["specificity"] >= 0.35, str(result["metrics"]))
 
-    # Recompute both reports from the returned SVM and an independently rebuilt
-    # logistic baseline. This rejects copied metrics and gives the baseline its
-    # own training-only 0.80-sensitivity operating threshold.
-    raw = pd.read_csv(os.path.join(DATA, filename), na_values=["not_drawn"], parse_dates=["admission_time"])
-    train, held_out = patient_time_split(raw)
-    X_train, y_train = hour6_frame(train)
+    # Recompute the SVM report from the returned model and the documented split.
+    # This rejects copied metrics without relying on any student helper.
     probability = model.predict_proba(held_out[HOUR6_COLUMNS])[:, list(model.classes_).index(1)]
-    observed = sensitivity_specificity(held_out["deteriorated"].astype(int), probability >= result["threshold"])
+    observed = reference_metrics(held_out["deteriorated"], probability, result["threshold"])
     check(f"{label}: reported held-out sensitivity is real", abs(observed["sensitivity"] - result["metrics"]["sensitivity"]) < 1e-9, str(observed))
     check(f"{label}: reported held-out specificity is real", abs(observed["specificity"] - result["metrics"]["specificity"]) < 1e-9, str(observed))
+    check(f"{label}: reported held-out AUC is real", abs(observed["auc"] - result["metrics"]["auc"]) < 1e-9, str(observed))
 
-    cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=0)
-    logistic_train_probability = cross_val_predict(logistic_pipeline(), X_train, y_train, cv=cv, method="predict_proba")[:, 1]
-    logistic_threshold = threshold_for_sensitivity(y_train, logistic_train_probability, 0.80)
-    logistic = logistic_pipeline().fit(X_train, y_train)
-    logistic_probability = logistic.predict_proba(held_out[HOUR6_COLUMNS])[:, 1]
-    logistic_observed = _metrics(held_out["deteriorated"].astype(int), logistic_probability, logistic_threshold)
-    check(f"{label}: logistic baseline is independently scored", all(abs(logistic_observed[key] - result["logistic_metrics"][key]) < 1e-9 for key in logistic_observed), str(logistic_observed))
+    # Students may choose a valid LogisticRegression preprocessing/CV approach;
+    # the brief does not prescribe one. Require a genuine, plausible held-out
+    # comparison rather than an answer-key-specific set of floating-point values.
+    baseline = logistic_pipeline().fit(train[HOUR6_COLUMNS], train["deteriorated"].astype(int))
+    baseline_auc = roc_auc_score(held_out["deteriorated"].astype(int), baseline.predict_proba(held_out[HOUR6_COLUMNS])[:, 1])
+    reported_baseline = result["logistic_metrics"]
+    check(f"{label}: logistic baseline reports valid held-out metrics", all(0.0 <= reported_baseline[key] <= 1.0 for key in ("sensitivity", "specificity", "auc")), str(reported_baseline))
+    check(f"{label}: logistic baseline is a meaningful comparison", reported_baseline["auc"] >= 0.5 and abs(reported_baseline["auc"] - baseline_auc) <= 0.20, str(reported_baseline))
 
 
 # The final SVM Pipeline is fit once on all earlier-patient rows. Its scaler's
@@ -92,7 +128,7 @@ result = train_svm_early_warning(os.path.join(DATA, "admissions.csv"))
 model = result["model"]
 if isinstance(model, Pipeline) and "prep" in model.named_steps:
     scaler = model.named_steps["prep"].named_transformers_["num"].named_steps["scale"]
-    train, _ = patient_time_split(df)
+    train, _ = reference_patient_time_split(df)
     expected = train[NUMERIC_COLUMNS].fillna(train[NUMERIC_COLUMNS].median()).mean().to_numpy()
     check("project scaler learned the earlier-patient rows exactly", np.allclose(scaler.mean_, expected), str(scaler.mean_))
 else:

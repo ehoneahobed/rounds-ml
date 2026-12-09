@@ -4,7 +4,7 @@ import Link from "next/link";
 import { LearnerRepo } from "@/components/learner-repo";
 import { contentFor } from "@/lib/module-content";
 import { useModule } from "@/lib/module-context";
-import { moduleHref, type ModuleId } from "@/lib/modules";
+import { LAB_NAMES, moduleHref, type ModuleId } from "@/lib/modules";
 import { useStudyProgress, wardNoteComplete } from "@/lib/progress";
 
 const LEADS: Record<ModuleId, string> = {
@@ -116,15 +116,7 @@ export function ModuleHome() {
           <li>
             <Link href={moduleHref(active, "/lab")} className="block py-6 hover:bg-secondary/40">
               <p className="font-mono text-xs text-muted">Optional</p>
-              <p className="mt-1 font-serif text-3xl tracking-tight">
-                {active.lab === "line"
-                  ? "Line lab"
-                  : active.lab === "sigmoid"
-                    ? "Sigmoid lab"
-                    : active.lab === "forest"
-                      ? "Forest lab"
-                      : "Tree lab"}
-              </p>
+              <p className="mt-1 font-serif text-3xl tracking-tight">{LAB_NAMES[active.lab]}</p>
               <p className="mt-2 text-base leading-relaxed text-muted">
                 {active.lab === "line"
                   ? "Drag slope and intercept on the teaching patients."
@@ -132,7 +124,9 @@ export function ModuleHome() {
                     ? "Drag a score on the S-curve and move the threshold."
                     : active.lab === "forest"
                       ? "Watch several trees vote, then read the majority and mean probability."
-                      : "Open the teaching tree and walk a patient down the branches."}
+                      : active.lab === "margin"
+                        ? "Drag points, move C and switch kernels; watch the margin and support vectors change."
+                        : "Open the teaching tree and walk a patient down the branches."}
               </p>
               <p className="mt-3 text-sm font-semibold text-green">Open the lab →</p>
             </Link>

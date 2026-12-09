@@ -149,8 +149,9 @@ def train_linear_svm(
 ) -> tuple[list[float], float]:
     """Train a linear soft-margin SVM with deterministic SGD subgradients.
 
-    Epoch ``e`` uses ``learning_rate / (1 + e)``.  Each epoch visits a fresh
-    ``random.Random(seed)`` shuffle of row indices.  The objective is
+    Epoch ``e`` uses ``learning_rate / (1 + e)``.  One ``random.Random(seed)``
+    instance is created before training and reused to shuffle row indices each
+    epoch.  The objective is
     ``0.5 * ||w||^2 + C * sum(hinge losses)``.
     """
     if not X or not X[0] or len(X) != len(y):

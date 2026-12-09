@@ -44,7 +44,7 @@ export const coreTasks: Task[] = [
     blocks: [
       { type: "p", text: "A correct sign alone is not enough: an SVM wants a margin of at least 1. Hinge loss is zero only after that target is reached." },
       { type: "h2", text: "Work it by hand once" },
-      { type: "p", text: "For y = `+1`, score = `0.25`, loss = max(0, 1−0.25) = `0.75`. With w = `[1]`, two total losses of `0.75`, and C = 2, objective = 0.5×1² + 2×0.75 = `2.0`." },
+      { type: "p", text: "For y = `+1`, score = `0.25`, loss = max(0, 1−0.25) = `0.75`. With w = `[1]`, total hinge loss `0.75` (for example, losses `0.75` and `0`), and C = 2, objective = 0.5×1² + 2×0.75 = `2.0`." },
       { type: "math", latex: "L_i=\\max(0,1-y_i f(x_i)),\\qquad J=\\tfrac12||w||^2+C\\sum_i L_i" },
       { type: "h2", text: "What to write" },
       { type: "p", text: "Implement `hinge_loss(y, score)` and `soft_margin_objective(w, b, X, y, C)`. C is non-negative. Validate labels, X/y lengths, feature widths, and non-empty X with `ValueError`." },
@@ -76,7 +76,7 @@ export const coreTasks: Task[] = [
     blocks: [
       { type: "p", text: "Training repeatedly nudges weights toward low objective values. This deliberately small implementation makes every choice visible and reproducible." },
       { type: "h2", text: "The exact recipe" },
-      { type: "ol", items: ["Start `w` as zeros and `b` as 0.", "Create `rng = random.Random(seed)`. At each epoch shuffle `list(range(len(X)))` with `rng.shuffle`.", "At epoch e (starting at 0), use `step = learning_rate / (1 + e)`.", "For each row, first shrink every weight: `w[j] -= step * w[j]`. If `y * (w·x+b) < 1`, add `step*C*y*x[j]` to each weight and add `step*C*y` to b."] },
+      { type: "ol", items: ["Start `w` as zeros and `b` as 0.", "Create `rng = random.Random(seed)`. At each epoch shuffle `list(range(len(X)))` with `rng.shuffle`.", "At epoch e (starting at 0), use `step = learning_rate / (1 + e)`.", "For each row, compute `margin = y * (w·x+b)` before changing w. Then shrink every weight: `w[j] -= step * w[j]`. If that already-computed margin is below 1, add `step*C*y*x[j]` to each weight and add `step*C*y` to b."] },
       { type: "h2", text: "Work it by hand once" },
       { type: "p", text: "At the first row with w = 0, b = 0, y = +1, x = `[2]`, C = 1 and step = 0.1, the margin is 0. It violates the hinge, so w becomes `[0.2]` and b becomes `0.1`." },
       { type: "h2", text: "What to write" },

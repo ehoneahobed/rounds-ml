@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { contentFor } from "@/lib/module-content";
-import { moduleHref, type ModuleMeta } from "@/lib/modules";
+import { LAB_NAMES, moduleHref, type ModuleMeta } from "@/lib/modules";
 import { useStudyProgress, wardNoteComplete } from "@/lib/progress";
 
 type ModuleSidebarProps = {
@@ -143,23 +143,9 @@ export function ModuleSidebar({ module, collapsed, mobileOpen, onCloseMobile }: 
               compact={compact}
               onNavigate={onCloseMobile}
               short="L"
-              title={
-                module.lab === "line"
-                  ? "Line lab"
-                  : module.lab === "sigmoid"
-                    ? "Sigmoid lab"
-                    : module.lab === "forest"
-                      ? "Forest lab"
-                      : "Tree lab"
-              }
+              title={LAB_NAMES[module.lab]}
             >
-              {module.lab === "line"
-                ? "Line lab"
-                : module.lab === "sigmoid"
-                  ? "Sigmoid lab"
-                  : module.lab === "forest"
-                    ? "Forest lab"
-                    : "Tree lab"}
+              {LAB_NAMES[module.lab]}
             </NavLink>
           ) : null}
         </nav>

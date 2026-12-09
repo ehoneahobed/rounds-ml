@@ -26,6 +26,11 @@ const LAB_COPY: Record<Exclude<LabKind, null>, { eyebrow: string; title: string;
     title: "Many trees, one vote",
     body: "Watch shallow trees disagree on a teaching row, then see the majority vote and the mean probability settle.",
   },
+  margin: {
+    eyebrow: "Margin lab",
+    title: "The widest street",
+    body: "Drag ten teaching points and watch the SVM line, its margin and its support vectors move. Slide C, then switch to a curved RBF boundary.",
+  },
 };
 
 /** A door into the module lab, used on the project home and early concept pages. */

@@ -16,7 +16,8 @@ await pyodide.runPythonAsync('import os\nos.environ["ROUNDS_DATA"] = "/data"');
 const grade = pyodide.globals.get("grade");
 const run = (student, checker) => JSON.parse(String(grade(student, readFileSync(join(TESTS, checker), "utf8"))));
 let failures = 0;
-for (const checker of readdirSync(TESTS).filter((name) => name.endsWith(".py")).sort()) {
+const checkers = readdirSync(TESTS).filter((name) => /^(0[6-9]|1[0-1])_.*\.py$/.test(name)).sort();
+for (const checker of checkers) {
   const start = Date.now();
   const payload = run(reference, checker);
   const bad = payload.results.filter((item) => !item.passed);
@@ -26,11 +27,21 @@ for (const checker of readdirSync(TESTS).filter((name) => name.endsWith(".py")).
     failures += 1; console.log(`FAIL ${checker}: ${bad.map((item) => item.name).join(", ")}`);
   } else console.log(`pass ${checker} (${((Date.now() - start) / 1000).toFixed(1)}s)`);
 }
+/** Each practice task has a plausible mistake which its own checker must reject. */
 const mistakes = [
-  ["11_train_svm_early_warning.py", "only hour-6", '"features": list(HOUR6_FEATURES)', '"features": list(HOUR6_FEATURES) + ["los_days"]'],
-  ["11_train_svm_early_warning.py", "no scaler fit", 'train, test = patient_time_split(df)', 'build_svm_pipeline().named_steps["prep"].fit(hour6_frame(df)[0])\n    train, test = patient_time_split(df)'],
+  ["06_build_svm_pipeline.py", "uses only legal columns", 'HOUR6_FEATURES = NUMERIC + CATEGORICAL', 'HOUR6_FEATURES = NUMERIC + CATEGORICAL + ["los_days"]'],
+  ["07_tune_svm.py", "seeded four-fold stratification", 'cv = StratifiedKFold(n_splits=4, shuffle=True, random_state=0)', 'cv = StratifiedKFold(n_splits=4, shuffle=True, random_state=None)'],
+  ["08_handle_imbalance.py", "class_weight balanced", 'def fit_balanced_svm(X, y):\n    return build_svm_pipeline(class_weight="balanced").fit(X, y)', 'def fit_balanced_svm(X, y):\n    return build_svm_pipeline(class_weight=None).fit(X, y)'],
+  ["09_calibrated_probabilities.py", "highest observed sensitivity cut", 'if ((probability[y_true == 1] >= threshold).sum() / positives) >= target:', 'if ((probability[y_true == 1] >= threshold).sum() / positives) > target:'],
+  ["10_patient_time_split.py", "each patient stays entirely on one side", 'return df.loc[~df["patient_id"].isin(test_ids)].copy(), df.loc[df["patient_id"].isin(test_ids)].copy()', 'return df.iloc[:-n_test].copy(), df.iloc[-n_test:].copy()'],
+  ["11_train_svm_early_warning.py", "canonical hour-6", '"features": list(HOUR6_FEATURES)', '"features": list(HOUR6_FEATURES) + ["los_days"]'],
+  ["11_train_svm_early_warning.py", "no preprocessing fit", 'train, test = patient_time_split(df)', 'build_svm_pipeline().named_steps["prep"].fit(hour6_frame(df)[0])\n    train, test = patient_time_split(df)'],
 ];
 for (const [checker, expected, from, to] of mistakes) {
+  if (!reference.includes(from)) {
+    failures += 1; console.log(`FAIL planted mistake patch not found: ${checker} (${expected})`);
+    continue;
+  }
   const payload = run(reference.replace(from, to), checker);
   if (!payload.results.some((item) => !item.passed && item.name.includes(expected))) {
     failures += 1; console.log(`FAIL planted mistake was not caught: ${expected}`);

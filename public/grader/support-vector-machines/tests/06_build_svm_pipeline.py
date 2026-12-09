@@ -1,4 +1,5 @@
 import os
+import numpy as np
 import pandas as pd
 from sklearn.pipeline import Pipeline
 from sklearn.svm import SVC
@@ -15,6 +16,10 @@ check("model is an RBF SVC", isinstance(pipe.named_steps.get("svm"), SVC) and pi
 train, test = X.iloc[:450], X.iloc[450:]
 pipe.fit(train, y.iloc[:450])
 check("pipeline accepts raw missing and categorical rows", pipe.predict(test).shape == (150,), "")
-scaled_train = pipe.named_steps["prep"].named_transformers_["num"].named_steps["scale"].transform(train[NUMERIC])
-scaled_all = pipe.named_steps["prep"].named_transformers_["num"].named_steps["scale"].transform(X[NUMERIC])
-check("scaler was fit on training rows only", abs(scaled_train[:, 0].mean()) < 1e-9 and abs(scaled_all[:, 0].mean()) > 1e-6, "")
+# The checker fitted this pipeline above, so inspect the fitted scaler rather
+# than trusting a student global such as NUMERIC.  Median imputation happens
+# before scaling, therefore this is the exact mean the scaler should learn.
+numeric = ["age", "hr", "sbp", "rr", "temp", "spo2", "lactate", "creatinine", "wbc", "diabetes", "heart_failure"]
+expected = train[numeric].fillna(train[numeric].median()).mean().to_numpy()
+scaler = pipe.named_steps["prep"].named_transformers_["num"].named_steps["scale"]
+check("numeric scaler learns only the rows passed to Pipeline.fit", scaler.mean_.shape == expected.shape and np.allclose(scaler.mean_, expected), str(scaler.mean_))

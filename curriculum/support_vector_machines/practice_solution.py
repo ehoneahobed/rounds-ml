@@ -90,11 +90,22 @@ def train_svm_early_warning(path):
     X_test, y_test = hour6_frame(test)
     # Out-of-fold probabilities make threshold selection independent of each fitted fold.
     cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=0)
-    prototype = build_svm_pipeline(class_weight="balanced")
-    train_probability = cross_val_predict(CalibratedClassifierCV(prototype, method="sigmoid", cv=3), X_train, y_train, cv=cv, method="predict_proba")[:, 1]
+    prototype = build_svm_pipeline(class_weight="balanced").set_params(svm__probability=True)
+    train_probability = cross_val_predict(prototype, X_train, y_train, cv=cv, method="predict_proba")[:, 1]
     threshold = threshold_for_sensitivity(y_train, train_probability, 0.80)
-    model = fit_calibrated_svm(X_train, y_train)
+    # SVC's built-in probability calibration is also valid here.  It keeps the
+    # final model as an inspectable Pipeline, which makes the fitted training
+    # rows easy to audit in the project checker.
+    model = build_svm_pipeline(class_weight="balanced").set_params(svm__probability=True).fit(X_train, y_train)
     test_probability = model.predict_proba(X_test)[:, 1]
     logistic = Pipeline([("prep", build_svm_pipeline().named_steps["prep"]), ("model", LogisticRegression(max_iter=1000, random_state=0))]).fit(X_train, y_train)
+    logistic_train_probability = cross_val_predict(
+        Pipeline([("prep", build_svm_pipeline().named_steps["prep"]), ("model", LogisticRegression(max_iter=1000, random_state=0))]),
+        X_train,
+        y_train,
+        cv=cv,
+        method="predict_proba",
+    )[:, 1]
+    logistic_threshold = threshold_for_sensitivity(y_train, logistic_train_probability, 0.80)
     logistic_probability = logistic.predict_proba(X_test)[:, 1]
-    return {"model": model, "threshold": float(threshold), "features": list(HOUR6_FEATURES), "metrics": _metrics(y_test, test_probability, threshold), "logistic_metrics": _metrics(y_test, logistic_probability, threshold)}
+    return {"model": model, "threshold": float(threshold), "features": list(HOUR6_FEATURES), "metrics": _metrics(y_test, test_probability, threshold), "logistic_metrics": _metrics(y_test, logistic_probability, logistic_threshold)}

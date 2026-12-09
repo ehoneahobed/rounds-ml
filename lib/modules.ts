@@ -13,7 +13,16 @@ export type ModuleId =
   | "support-vector-machines";
 
 /** Interactive lab kind for a module, or null when the module has no lab. */
-export type LabKind = "tree" | "line" | "sigmoid" | "forest" | null;
+export type LabKind = "tree" | "line" | "sigmoid" | "forest" | "margin" | null;
+
+/** Display name of each lab, used in the sidebar, the module home and the lab card. */
+export const LAB_NAMES: Record<Exclude<LabKind, null>, string> = {
+  line: "Line lab",
+  sigmoid: "Sigmoid lab",
+  tree: "Tree lab",
+  forest: "Forest lab",
+  margin: "Margin lab",
+};
 
 /**
  * Suggested GitHub identity for a learner's module repo.
@@ -201,7 +210,7 @@ export const SUPPORT_VECTOR_MACHINES: ModuleMeta = {
     { url: "/data/admissions_b.csv", path: "/data/admissions_b.csv" },
   ],
   pyodidePackages: ["numpy", "pandas", "scikit-learn"],
-  lab: null,
+  lab: "margin",
   hasWardNote: true,
   github: {
     suggestedName: "rounds-0x07-support-vector-machines",

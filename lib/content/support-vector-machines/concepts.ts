@@ -701,7 +701,17 @@ X_test_s = scaler.transform(X_test)         # reuses them; never refit on test`,
       },
       {
         type: "p",
-        text: "Notice the row with score 0. The SVM says it is exactly on the boundary, yet the probability is 0.38, not 0.5. That is why `predict` and `predict_proba` can disagree near the boundary in scikit-learn. `SVC(probability=True)` runs Platt scaling with an internal 5-fold cross-validation, which makes training about five times slower.",
+        text: "Notice the row with score 0. The SVM says it is exactly on the boundary, yet the probability is 0.38, not 0.5. The SVM's own `predict` would still call this patient positive, so if you mix the raw score and the probability, the two can disagree near the boundary.",
+      },
+      {
+        type: "p",
+        text: "In scikit-learn, do Platt scaling with `CalibratedClassifierCV(SVC(), method=\"sigmoid\", ensemble=False)`. In plain steps: it splits the training rows into 5 folds; for each fold it trains an SVM on the other four and scores the held-out fold, so every training row gets an honest score; it fits \\(a\\) and \\(c\\) on those scores; then it trains one final SVM on all training rows. That is 5 + 1 = 6 SVM fits instead of 1, so expect training to take roughly six times longer.",
+      },
+      {
+        type: "callout",
+        tone: "warn",
+        title: "Older tutorials use SVC(probability=True)",
+        text: "You will see `SVC(probability=True)` in older code and blog posts. It did the same Platt scaling, hidden inside the SVC, but recent scikit-learn versions deprecate it. Use `CalibratedClassifierCV(..., ensemble=False)` instead: it does the same job in the open, and it works with any classifier, not only SVC.",
       },
       {
         type: "h2",
@@ -713,11 +723,13 @@ X_test_s = scaler.transform(X_test)         # reuses them; never refit on test`,
       },
       {
         type: "code",
-        caption: "Two ways to get probabilities, and a quick calibration check on held-out rows.",
+        caption: "Platt scaling the recommended way, then a quick calibration check on held-out test rows. svm_pipeline is Pipeline(StandardScaler, SVC) from page 09.",
         code: `from sklearn.calibration import CalibratedClassifierCV, calibration_curve
 from sklearn.metrics import brier_score_loss
 
-calibrated = CalibratedClassifierCV(estimator=svm_pipeline, method="sigmoid", cv=5)
+calibrated = CalibratedClassifierCV(
+    svm_pipeline, method="sigmoid", cv=5, ensemble=False
+)
 calibrated.fit(X_train, y_train)
 p_test = calibrated.predict_proba(X_test)[:, 1]
 

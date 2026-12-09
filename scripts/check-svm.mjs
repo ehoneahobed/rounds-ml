@@ -36,6 +36,7 @@ const mistakes = [
   ["10_patient_time_split.py", "each patient stays entirely on one side", 'return df.loc[~df["patient_id"].isin(test_ids)].copy(), df.loc[df["patient_id"].isin(test_ids)].copy()', 'return df.iloc[:-n_test].copy(), df.iloc[-n_test:].copy()'],
   ["11_train_svm_early_warning.py", "canonical hour-6", '"features": list(HOUR6_FEATURES)', '"features": list(HOUR6_FEATURES) + ["los_days"]'],
   ["11_train_svm_early_warning.py", "no preprocessing fit", 'train, test = patient_time_split(df)', 'build_svm_pipeline().named_steps["prep"].fit(hour6_frame(df)[0])\n    train, test = patient_time_split(df)'],
+  ["11_train_svm_early_warning.py", "threshold is chosen without held-out labels", 'test_probability = model.predict_proba(X_test)[:, 1]', 'test_probability = model.predict_proba(X_test)[:, 1]\n    threshold = threshold_for_sensitivity(y_test, test_probability, 0.80)'],
 ];
 for (const [checker, expected, from, to] of mistakes) {
   if (!reference.includes(from)) {

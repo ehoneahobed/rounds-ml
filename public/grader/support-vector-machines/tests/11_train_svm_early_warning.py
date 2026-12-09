@@ -176,6 +176,28 @@ for filename in ("admissions.csv", "admissions_b.csv"):
     check(f"{label}: reported held-out specificity is real", abs(observed["specificity"] - result["metrics"]["specificity"]) < 1e-9, str(observed))
     check(f"{label}: reported held-out AUC is real", abs(observed["auc"] - result["metrics"]["auc"]) < 1e-9, str(observed))
 
+    # Selecting an operating point after looking at the held-out labels is
+    # leakage, even if the final report is otherwise calculated honestly.
+    # Change only those labels and rerun once: training data (and therefore a
+    # training-chosen threshold) is identical, so the threshold must be too.
+    # Run this audit on one export to keep the browser execution comfortably
+    # inside the project time limit.
+    if filename == "admissions.csv":
+        threshold_audit = raw.copy()
+        threshold_audit.loc[held_out.index, "deteriorated"] = 1 - threshold_audit.loc[held_out.index, "deteriorated"].astype(int)
+        audit_path = os.path.join(DATA, "_svm_threshold_audit.csv")
+        threshold_audit.to_csv(audit_path, index=False)
+        try:
+            audited_result = train_svm_early_warning(audit_path)
+            unchanged = isinstance(audited_result, dict) and "threshold" in audited_result and abs(float(audited_result["threshold"]) - float(result["threshold"])) < 1e-12
+        except Exception as error:
+            unchanged = False
+            audited_result = f"audit run failed: {error}"
+        finally:
+            if os.path.exists(audit_path):
+                os.remove(audit_path)
+        check(f"{label}: threshold is chosen without held-out labels", unchanged, str(audited_result))
+
     # Students may choose a valid LogisticRegression preprocessing/CV approach;
     # the brief does not prescribe one. Require a genuine, plausible held-out
     # comparison rather than an answer-key-specific set of floating-point values.

@@ -174,7 +174,7 @@ export const concepts: Concept[] = [
     number: "03",
     title: "The score w·x + b and which side a point falls",
     minutes: 18,
-    summary: "An SVM gives each row a score from weights and an offset. The sign says the side; the size says how far from the boundary.",
+    summary: "An SVM gives each row a score from weights and an offset. The sign says the side; the size says how clearly the row sits on that side.",
     blocks: [
       {
         type: "p",
@@ -233,7 +233,7 @@ export const concepts: Concept[] = [
       },
       {
         type: "p",
-        text: "The size of the score also tells you the distance to the boundary: distance = \\(|f(x)| / |w|\\). For P5, \\(2.2 / 2 = 1.1\\), and indeed 3.6 − 2.5 = 1.1. A bigger score means further from the boundary, which is a rough sense of how sure the model is. It is not a probability (page 08).",
+        text: "The score itself is not a distance. It is a **decision score**: a number whose sign gives the side and whose size grows as the row moves away from the boundary. For a straight-line SVM you can turn it into a true distance by dividing by the length of the weights: distance = \\(|f(x)| / |w|\\). For P5, \\(2.2 / 2 = 1.1\\), and indeed 3.6 − 2.5 = 1.1 lactate units. Without that division the score is in no unit at all. A bigger score is a rough sense of how sure the model is. It is not a probability (page 08).",
       },
       {
         type: "h2",
@@ -668,11 +668,11 @@ X_test_s = scaler.transform(X_test)         # reuses them; never refit on test`,
     number: "08",
     title: "A score is not a probability: calibration and thresholds",
     minutes: 20,
-    summary: "The SVM gives a signed distance. Turn it into a probability with Platt scaling, check calibration, and pick the alarm threshold for the sensitivity you need.",
+    summary: "The SVM gives a decision score, not a probability. Turn it into a probability with Platt scaling, check calibration, and pick the alarm threshold for the sensitivity you need.",
     blocks: [
       {
         type: "p",
-        text: "Logistic regression handed you a probability. A forest averaged leaf frequencies into one. An SVM hands you \\(f(x)\\), a signed distance from the boundary. A score of 1.4 is not a 1.4% risk, and it is not a 14% risk. It is not a probability at all.",
+        text: "Logistic regression handed you a probability. A forest averaged leaf frequencies into one. An SVM hands you \\(f(x)\\), a decision score: positive on the yes side, negative on the no side, bigger the more clearly a row sits on its side. (Only for a straight-line SVM, and only after dividing by \\(|w|\\) as on page 03, is it a distance; with an RBF kernel the boundary is not a line in your columns, so there is no simple distance to read off.) A score of 1.4 is not a 1.4% risk, and it is not a 14% risk. It is not a probability at all.",
       },
       {
         type: "callout",
@@ -797,7 +797,7 @@ svm_pipeline = Pipeline([
     ("svc", SVC(kernel="rbf", C=1.0, gamma="scale", class_weight="balanced")),
 ])
 svm_pipeline.fit(X_train, y_train)
-scores = svm_pipeline.decision_function(X_test)   # signed distance, not a probability`,
+scores = svm_pipeline.decision_function(X_test)   # decision score, not a probability`,
       },
       {
         type: "h2",

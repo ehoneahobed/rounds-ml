@@ -218,7 +218,7 @@ export const concepts: Concept[] = [
       },
       {
         type: "p",
-        text: "That product \\(y \\cdot f(x)\\) is used so often that it has a name: the **functional margin** of a row. Positive means the row is on its own side; negative means it is on the wrong side; exactly 1 means it sits on its curb, which makes it a support vector. The SVM sets its weights so that the support vectors land exactly on 1; that is just a choice of units, and every SVM book uses it.",
+        text: "That product \\(y \\cdot f(x)\\) is used so often that it has a name: the **functional margin** of a row. Positive means the row is on its own side; negative means it is on the wrong side; exactly 1 means it sits on its curb. The SVM sets its weights so that the rows on the curbs land exactly on 1; that is just a choice of units, and every SVM book uses it. On this page the street is perfectly clean (a **hard margin**), so the support vectors are exactly the rows at 1. Once the soft margin (page 04) lets some rows into the street, every row with a functional margin of 1 or less is a support vector: on a curb, inside the street, or on the wrong side.",
       },
       {
         type: "h2",
@@ -795,7 +795,7 @@ X_test_s = scaler.transform(X_test)         # reuses them; never refit on test`,
         type: "callout",
         tone: "warn",
         title: "Older tutorials use SVC(probability=True)",
-        text: "You will see `SVC(probability=True)` in older code and blog posts. It did the same Platt scaling, hidden inside the SVC, but recent scikit-learn versions deprecate it. Use `CalibratedClassifierCV(..., ensemble=False)` instead: it does the same job in the open, and it works with any classifier, not only SVC.",
+        text: "You will see `SVC(probability=True)` in older code and blog posts. It still works: it runs the same Platt scaling, hidden inside the SVC, using its own internal cross-validation. This module teaches `CalibratedClassifierCV(..., ensemble=False)` instead because it does the same job in the open, you choose the method and the folds, and it works with any classifier, not only SVC.",
       },
       {
         type: "h2",

@@ -92,7 +92,7 @@ def train_svm_early_warning(path):
     cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=0)
     # Platt scaling done in the open, as concept page 08 recommends:
     # ensemble=False keeps one final SVM plus one sigmoid fitted on honest
-    # out-of-fold scores (the older SVC(probability=True) is deprecated).
+    # out-of-fold scores (explicit calibration, rather than SVC(probability=True), keeps the method visible).
     def calibrated_svm():
         return CalibratedClassifierCV(build_svm_pipeline(class_weight="balanced"), method="sigmoid", cv=3, ensemble=False)
 

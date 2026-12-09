@@ -30,7 +30,7 @@ export const coreTasks: Task[] = [
     testFile: "01_margins.py", needsCohorts: false, timeoutMs: 20000,
     starter: coreStarters.margins,
     blocks: [
-      { type: "p", text: "Read concept pages 02 and 03 first. Labels here are `-1` (no) and `+1` (yes). Multiplying the score by the true label gives the **functional margin**, \\(y \\cdot f(x)\\): positive when the row is on its own side, negative when it is on the wrong side. The SVM chooses its weights so that the rows on the curbs, the support vectors, have a functional margin of exactly 1." },
+      { type: "p", text: "Read concept pages 02 and 03 first. Labels here are `-1` (no) and `+1` (yes). Multiplying the score by the true label gives the **functional margin**, \\(y \\cdot f(x)\\): positive when the row is on its own side, negative when it is on the wrong side. The SVM chooses its weights so that the rows sitting on the curbs have a functional margin of exactly 1. When the street is perfectly clean (a **hard margin**, the case on pages 02 and 03), those curb rows are the support vectors. Later, on the soft-margin page (04), you will see that rows inside the street or on the wrong side (functional margin below 1) also become support vectors. This task only finds the rows exactly on a curb." },
       { type: "p", text: "Dividing by the length of the weights, \\(\\lVert w \\rVert\\) (square each weight, add them, take the square root), turns that into a true distance: the **geometric margin**." },
       { type: "math", latex: "\\text{functional}_i=y_i\\,f(x_i),\\qquad \\text{geometric}_i=\\frac{y_i\\,f(x_i)}{\\lVert w\\rVert}" },
       { type: "h2", text: "Work it by hand once" },

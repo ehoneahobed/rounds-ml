@@ -210,6 +210,7 @@ export const concepts: Concept[] = [
           "Logistic regression — reuse the linear score; turn it into a probability; learn thresholds and classification metrics. The project is a binary risk score.",
           "Decision trees — answer a classification question with a flowchart of questions, so you can compare shapes against the logistic score.",
           "Random forests — bag many trees with random feature subsets and vote, so one brittle tree is not the whole model.",
+          "Support vector machines — draw the boundary that leaves the widest possible gap between the two groups, and bend it with a kernel when a straight line is not enough.",
         ],
       },
       {

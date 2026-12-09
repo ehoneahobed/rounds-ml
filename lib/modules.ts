@@ -9,7 +9,8 @@ export type ModuleId =
   | "linear-regression"
   | "logistic-regression"
   | "decision-trees"
-  | "random-forests";
+  | "random-forests"
+  | "support-vector-machines";
 
 /** Interactive lab kind for a module, or null when the module has no lab. */
 export type LabKind = "tree" | "line" | "sigmoid" | "forest" | null;
@@ -186,6 +187,30 @@ export const RANDOM_FORESTS: ModuleMeta = {
   },
 };
 
+export const SUPPORT_VECTOR_MACHINES: ModuleMeta = {
+  id: "support-vector-machines",
+  code: "0x07",
+  title: "Support vector machines",
+  basePath: "/support-vector-machines",
+  storageKey: "rounds-svm-v1",
+  taskCodePrefix: "rounds-svm-task-code",
+  summary: "Draw the widest possible gap between two groups; the project is an early-warning score you can compare to logistic regression.",
+  graderTestsPath: "/grader/support-vector-machines/tests",
+  cohortFiles: [
+    { url: "/data/admissions.csv", path: "/data/admissions.csv" },
+    { url: "/data/admissions_b.csv", path: "/data/admissions_b.csv" },
+  ],
+  pyodidePackages: ["numpy", "pandas", "scikit-learn"],
+  lab: null,
+  hasWardNote: true,
+  github: {
+    suggestedName: "rounds-0x07-support-vector-machines",
+    description: "Rounds 0x07 — support vector machines by hand and in scikit-learn, ending in an hour-6 SVM early warning.",
+    defaultVisibility: "private",
+    layout: "flat",
+  },
+};
+
 /** Teaching order: the map, the library workflow, then supervised models built from scratch. */
 export const MODULES: ModuleMeta[] = [
   INTRODUCTION,
@@ -194,6 +219,7 @@ export const MODULES: ModuleMeta[] = [
   LOGISTIC_REGRESSION,
   DECISION_TREES,
   RANDOM_FORESTS,
+  SUPPORT_VECTOR_MACHINES,
 ];
 
 /** Resolve a module from a pathname, or null on the site home / unknown paths. */

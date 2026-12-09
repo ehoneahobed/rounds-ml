@@ -20,6 +20,8 @@ const LEADS: Record<ModuleId, string> = {
     "Answer a classification question with a flowchart of questions instead of weights—then compare that shape to the logistic score.",
   "random-forests":
     "Bag many trees on bootstrap samples, keep them different with random features, and vote. The project is the same early-warning question as the single tree.",
+  "support-vector-machines":
+    "Separate two groups with the widest possible gap. A support vector machine looks for the line, or curve, that leaves the most room between the yes cases and the no cases, and only the few cases closest to that line decide where it goes. You will work it out by hand, train one yourself, then use scikit-learn. The project is the same early-warning question, compared with logistic regression.",
 };
 
 /**

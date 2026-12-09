@@ -81,6 +81,7 @@ def train_svm_early_warning(path):
 
     Return model, threshold, features, metrics, and logistic_metrics. Fit the
     model and choose the 0.80-sensitivity threshold using training patients only.
+    Use patient_time_split(df, test_fraction=0.25) for this project split.
     """
     raise NotImplementedError
 `,

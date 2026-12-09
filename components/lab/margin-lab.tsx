@@ -280,11 +280,16 @@ function MarginPlot({
     return { boundary: toPath(0), plus: toPath(1), minus: toPath(-1) };
   }, [fit]);
 
-  // Shade the decision region on a small canvas under the SVG: orange where f > 0, blue where f < 0.
+  // In RBF mode, shade the decision region on a small canvas under the SVG: orange where f > 0,
+  // blue where f < 0. The straight-line view stays unshaded so the margin lines carry the picture.
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
+    if (fit.kernel.kind !== "rbf") {
+      ctx.clearRect(0, 0, SHADE, SHADE);
+      return;
+    }
     const image = ctx.createImageData(SHADE, SHADE);
     for (let r = 0; r < SHADE; r += 1) {
       for (let c = 0; c < SHADE; c += 1) {

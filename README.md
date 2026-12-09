@@ -76,7 +76,7 @@ These are the rules the pages, the starters, and the checkers share. The concept
 
 The second module teaches the library workflow before the from-scratch modules, following the roadmap: data loading, train-test data, data preparation, evaluation, model selection, tuning, and prediction. It has eight concept pages, a 14-question check (pass at 10), eight tasks (62 points), and a ward note. Routes live under `/scikit-learn`.
 
-Unlike the other modules, its checker runs **real scikit-learn**. When a task page opens, the worker loads `numpy`, `pandas`, and `scikit-learn` from the Pyodide CDN (scikit-learn 1.7, pandas 2.3), about 45 MB on the first visit and cached after that. A module asks for packages through `pyodidePackages` in `lib/modules.ts`.
+Unlike the from-scratch modules, its checker runs **real scikit-learn** (so do tasks 6 to 11 of the SVM module below). When a task page opens, the worker loads `numpy`, `pandas`, and `scikit-learn` from the Pyodide CDN (scikit-learn 1.7, pandas 2.3), about 45 MB on the first visit and cached after that. A module asks for packages through `pyodidePackages` in `lib/modules.ts`.
 
 The data is the hour-6 cohort as a hospital export: `public/data/admissions.csv` (shown) and `admissions_b.csv` (held out). It has 600 rows each, lactate written as `not_drawn` when it was never ordered, blank cells, text categories (`sex`, `arrival_mode`), and the end-of-stay columns still attached. The first 500 rows are cohorts A and B. `curriculum/scikit_learn/export.py` generates both files:
 
@@ -91,6 +91,26 @@ npm run test:scikit-learn
 ```
 
 That runs the answer key through every checker in `public/grader/scikit-learn/tests/` and confirms that planted mistakes fail. The mistakes include preprocessing outside cross-validation, a scaler fit on all rows, an unstratified split, a threshold chosen in-sample, and a leaky feature. The project bar is sensitivity ≥ 0.70 and specificity ≥ 0.60 on the latest 150 admissions of both exports. Logistic regression, trees, forests, and gradient boosting all clear it.
+
+## Module 0x07 · Support vector machines
+
+The SVM module teaches the model that draws the widest possible street between two groups, starting from a picture with no maths and ending with an hour-6 early-warning score compared against logistic regression. It assumes the earlier modules (the linear score, gradient descent, thresholds and clinical metrics, leakage and time splits, and the scikit-learn workflow) and says so at the top of each page. Routes live under `/support-vector-machines`; the content is in `lib/content/support-vector-machines/`.
+
+- **Ten concept pages**: drawing a line, the margin and support vectors, the score w·x + b, soft margin with hinge loss and C, subgradient descent, scaling without leakage, kernels and gamma, calibration and thresholds, the engineer's checklist (Pipeline, GridSearchCV, `class_weight`, LinearSVC versus SVC, cost, multiclass, SVR), and when to pick an SVM over logistic regression or a forest. Each page ends with a worked Pause and points to the tasks that practise it.
+- **The margin lab** at `/support-vector-machines/lab`: drag ten teaching points and watch the line, the street and the support vectors move; slide C, then switch to an RBF boundary and slide gamma. Concept pages 02, 04 and 07 open it.
+- **A 16-question knowledge check**, pass at 13, with at least one question per page and several hand calculations.
+- **Twelve tasks, 0 to 11, worth 126 points.** Tasks 0 to 5 (64 points) are plain Python by hand: the decision score, functional and geometric margins, hinge loss and the soft-margin objective, a training-only standardizer, a seeded one-row-at-a-time training loop, and linear, polynomial and RBF kernels. Tasks 6 to 11 (62 points) **load real scikit-learn** in the browser, like module 0x02, and use the same `admissions.csv` / `admissions_b.csv` exports: a scaled SVC pipeline on the hour-6 columns, tuning C and gamma, balanced class weights, calibrated probabilities and a sensitivity threshold, a patient-level time split, and the project.
+- **The project (task 11)** holds out the latest quarter of patients, fits and thresholds on the earlier ones, and reports sensitivity, specificity and AUC once for both the SVM and a logistic-regression baseline. The checker reruns it on the hidden export B, rescores the returned model itself, requires sensitivity ≥ 0.65 and specificity ≥ 0.35 on the held-out patients of both exports, catches any preprocessing fitted on future patients, and flips the held-out labels to prove the threshold was chosen without them.
+- **A ward note** at the end: refused columns, where the threshold and probabilities came from, and one way the model fails on a real ward.
+
+The answer keys are `curriculum/support_vector_machines/reference_solution.py` (tasks 0 to 5) and `practice_solution.py` (tasks 6 to 11). Test them with:
+
+```bash
+pnpm test:curriculum   # tasks 0 to 5: the answer key through every core checker, with the standard library
+pnpm test:svm          # tasks 6 to 11: the answer key and planted mistakes through the checkers in Pyodide (needs Node)
+```
+
+`test:svm` loads Pyodide with numpy, pandas and scikit-learn, runs the answer key through every practice checker, then patches in plausible mistakes (a leaked `los_days` column, an unseeded fold split, no class weights, a `>` instead of `>=` threshold, a row-based split, preprocessing fit on all rows, a threshold chosen on test labels) and confirms each one fails.
 
 ## Repository map
 

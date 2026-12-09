@@ -47,6 +47,19 @@ for (const [checker, expected, from, to] of mistakes) {
     failures += 1; console.log(`FAIL planted mistake was not caught: ${expected}`);
   } else console.log(`pass planted mistake caught: ${expected}`);
 }
+// A submission can truthfully return the legal feature list while the model
+// itself was fitted on a future column. Ensure task 11 reports that specific
+// problem rather than failing later with a generic predict_proba exception.
+const futureColumnModel = reference
+  .replace(
+    "HOUR6_FEATURES = NUMERIC + CATEGORICAL",
+    'HOUR6_FEATURES = NUMERIC + CATEGORICAL + ["los_days"]',
+  )
+  .replace('"features": list(HOUR6_FEATURES)', '"features": NUMERIC + CATEGORICAL');
+const futureColumnPayload = run(futureColumnModel, "11_train_svm_early_warning.py");
+if (!futureColumnPayload.results.some((item) => !item.passed && item.name.includes("model itself uses only hour-6 columns"))) {
+  failures += 1; console.log("FAIL planted mistake was not caught: model future column");
+} else console.log("pass planted mistake caught: model future column");
 grade.destroy();
 if (failures) process.exit(1);
 console.log("SVM answer key clears all checkers; planted errors are caught.");

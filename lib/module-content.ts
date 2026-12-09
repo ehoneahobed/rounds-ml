@@ -72,6 +72,19 @@ import {
   tasks as forestTasks,
   TOTAL_POINTS as forestPoints,
 } from "@/lib/content/random-forests/tasks";
+import {
+  conceptBySlug as svmConceptBySlug,
+  conceptNeighbors as svmConceptNeighbors,
+  concepts as svmConcepts,
+} from "@/lib/content/support-vector-machines/concepts";
+import { PASS_MARK as svmPassMark, questions as svmQuestions } from "@/lib/content/support-vector-machines/quiz";
+import {
+  earlierTasks as svmEarlierTasks,
+  LEVEL_LABELS as svmLevels,
+  taskBySlug as svmTaskBySlug,
+  tasks as svmTasks,
+  TOTAL_POINTS as svmPoints,
+} from "@/lib/content/support-vector-machines/tasks";
 import type { Concept, Task, TaskLevel } from "@/lib/content/types";
 import type { Question } from "@/lib/content/quiz";
 import type { ModuleId, ModuleMeta } from "@/lib/modules";
@@ -216,6 +229,29 @@ const FOREST_CONTENT: ModuleContent = {
   },
 };
 
+const SVM_CONTENT: ModuleContent = {
+  concepts: svmConcepts,
+  conceptBySlug: svmConceptBySlug,
+  conceptNeighbors: svmConceptNeighbors,
+  questions: svmQuestions,
+  passMark: svmPassMark,
+  tasks: svmTasks,
+  taskBySlug: svmTaskBySlug,
+  earlierTasks: svmEarlierTasks,
+  levelLabels: svmLevels,
+  totalPoints: svmPoints,
+  wardNote: {
+    title: "Ward note",
+    lead: "Write this the way you would open a model review. Three short answers, each at least a sentence, and an honest tick that you worked a number by hand. Nothing here is uploaded.",
+    refusedLabel: "Which columns did you refuse, and what decision time made them illegal?",
+    thresholdLabel:
+      "Where did the threshold come from, and where did the probabilities come from? (An SVM score is not a probability until you calibrate it.)",
+    failureLabel:
+      "Name one way this SVM early-warning score fails on a real ward (a new column left unscaled, a lab range that shifts, a kernel tuned to one cohort, very few positive cases).",
+    handLabel: "I computed at least one decision score, hinge loss, or kernel value by hand before I trusted the editor.",
+  },
+};
+
 const BY_ID: Record<ModuleId, ModuleContent> = {
   introduction: INTRO_CONTENT,
   "scikit-learn": SKLEARN_CONTENT,
@@ -223,6 +259,7 @@ const BY_ID: Record<ModuleId, ModuleContent> = {
   "logistic-regression": LOG_CONTENT,
   "decision-trees": TREE_CONTENT,
   "random-forests": FOREST_CONTENT,
+  "support-vector-machines": SVM_CONTENT,
 };
 
 /** Content pack for a module. */

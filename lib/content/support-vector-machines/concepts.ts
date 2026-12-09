@@ -157,7 +157,7 @@ export const concepts: Concept[] = [
         type: "callout",
         tone: "practice",
         title: "Why this matters in practice",
-        text: "Because only the support vectors matter, a trained SVM keeps just those rows. Its size depends on how many support vectors it has, not on how many training rows you had. It also means a single mislabelled row sitting near the boundary can move the whole model, which is the problem page 04 deals with.",
+        text: "Because only the support vectors matter, a kernel SVM (scikit-learn's `SVC`, which you meet on page 07) keeps just those rows and uses them to score new patients. Its size depends on how many support vectors it has, not on how many training rows you had. A purely linear SVM such as `LinearSVC` is different: it keeps only its learned weights, one number per column plus one extra number (page 03 shows what they are), and no training rows at all. Either way, it also means a single mislabelled row sitting near the boundary can move the whole model, which is the problem page 04 deals with.",
       },
       {
         type: "reveal",
@@ -592,7 +592,7 @@ X_test_s = scaler.transform(X_test)         # reuses them; never refit on test`,
       },
       {
         type: "p",
-        text: "Mapping rows into a space with extra made-up columns is called a **feature map**. The catch is size. With twelve columns, all the squares and pairwise products already make 90 columns. Higher powers explode.",
+        text: "Mapping rows into a space with extra made-up columns is called a **feature map**. The catch is size. With twelve columns, the squares alone add 12 new columns and the products of every pair add another 66 (12 × 11 ÷ 2), so 78 extra columns, or 90 once you keep the original 12. Higher powers explode.",
       },
       {
         type: "h2",
